@@ -8,6 +8,7 @@ use App\Models\BrandliftCreative;
 use App\Models\BrandliftEditLog;
 use App\Models\BrandliftStudy;
 use App\Services\CampaignManagerService;
+use App\Services\CampaignNameFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,21 +32,22 @@ class Cm360PublicationController extends Controller
      * - creatives: Array of [{question_number, html, width, height}]
      * - study_id: (optional) Brandlift study ID to update in the DB
      */
-    public function pushToCM360(PushToCm360Request $request): JsonResponse
+    public function pushToCM360(PushToCm360Request $request, CampaignNameFormatter $names): JsonResponse
     {
         @set_time_limit(300);
         @ini_set('max_execution_time', '300');
+
+        // Reuse the name stored by `store` so the CM360 campaign matches the study (and its Sheet).
+        $campaignName = $request->study()?->campaign_name
+            ?? $names->campaignName($request->input('market'), $request->input('client_name'), $request->input('campaign_name'));
 
         try {
             $result = $this->cmService->uploadCreatives(
                 profileId: $request->input('profile_id'),
                 advertiserId: $request->input('advertiser_id'),
                 siteId: $request->input('site_id'),
-                campaignName: $request->input('campaign_name', ''),
-                creativeName: $request->input('creative_name', 'Brandlift Creative'),
+                campaignName: $campaignName,
                 creatives: $request->input('creatives'),
-                market: $request->input('market'),
-                clientName: $request->input('client_name', 'Client'),
                 backupImageBase64: $request->input('backup_image')
             );
 
@@ -185,10 +187,7 @@ class Cm360PublicationController extends Controller
                 advertiserId: $advertiserId,
                 siteId: $siteId,
                 campaignName: $study->campaign_name,
-                creativeName: $study->campaign_name.' Creative',
                 creatives: $creatives,
-                market: $study->market,
-                clientName: $study->client_name ?? 'Client',
                 backupImageBase64: null
             );
 

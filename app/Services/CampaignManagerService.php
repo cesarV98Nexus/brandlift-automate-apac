@@ -47,8 +47,9 @@ class CampaignManagerService
     /** @var array<string, string> */
     private array $resolvedSiteCache = [];
 
-    public function __construct()
-    {
+    public function __construct(
+        private CampaignNameFormatter $names
+    ) {
         $client = new Client;
 
         $credentialsPath = config('services.cm360.credentials_path');
@@ -72,8 +73,7 @@ class CampaignManagerService
      * @param  string  $profileId  User profile ID
      * @param  string  $advertiserId  Advertiser ID
      * @param  string  $siteId  Site ID for placements
-     * @param  string  $campaignName  New Campaign Name (optional)
-     * @param  string  $creativeName  Base name for the creatives
+     * @param  string  $campaignName  Full campaign name (see CampaignNameFormatter::campaignName), used as-is
      * @param  array  $creatives  Array of creative data [{question_number, html, width, height}]
      * @return array Response with success status, creative IDs and ad tags
      */
@@ -82,10 +82,7 @@ class CampaignManagerService
         string $advertiserId,
         string $siteId,
         string $campaignName,
-        string $creativeName,
         array $creatives,
-        string $market = '',
-        string $clientName = '',
         ?string $backupImageBase64 = null
     ): array {
         @set_time_limit(300);
@@ -100,14 +97,9 @@ class CampaignManagerService
         $campaignId = null;
         if (! empty($campaignName)) {
             try {
-                $year = date('Y');
-                $month = date('m');
-                $clientSafe = str_replace(' ', '_', $clientName);
-                $cm360CampaignName = "{$year}_{$month}_WMSCSLATAM_{$market}_{$clientSafe}_{$campaignName}_brandlift_b";
-
-                $campaignResponse = $this->findOrCreateCampaign($profileId, $advertiserId, $cm360CampaignName);
+                $campaignResponse = $this->findOrCreateCampaign($profileId, $advertiserId, $campaignName);
                 $campaignId = $campaignResponse->getId();
-                Log::info('Target CM360 Campaign ready', ['id' => $campaignId, 'name' => $cm360CampaignName]);
+                Log::info('Target CM360 Campaign ready', ['id' => $campaignId, 'name' => $campaignName]);
             } catch (\Exception $e) {
                 Log::error('Failed to get or create campaign', ['error' => $e->getMessage()]);
 
@@ -187,15 +179,10 @@ class CampaignManagerService
             Log::info('Backup Image Asset uploaded', ['asset' => $assetResponse->getAssetIdentifier()->getName()]);
 
             // Create Default Creative (DISPLAY_IMAGE type)
-            $year = date('Y');
-            $month = date('m');
-            $clientSafe = str_replace(' ', '_', $clientName);
-            $baseName = "{$year}_{$month}_WMSCSLATAM_{$market}_{$clientSafe}_{$campaignName}_brandlift_b";
-
             $defaultCreativeResponse = $this->createCreative(
                 $profileId,
                 $advertiserId,
-                "{$baseName}_DefaultBackup_{$w}x{$h}",
+                $this->names->backupCreativeName($campaignName, $w, $h),
                 $assetResponse->getAssetIdentifier()->getName(),
                 $w,
                 $h,
@@ -247,19 +234,8 @@ class CampaignManagerService
             $height = $creativeData['height'];
             $variantKey = $creativeData['variant_key'] ?? null;
 
-            $year = date('Y');
-            $month = date('m');
-            $clientSafe = str_replace(' ', '_', $clientName);
-
-            // Format: aaaa_mm_WMSCSLATAM_Mercado_cliente_campaña_dps_tag_brandlift_b
-            if ($variantKey) {
-                // variantKey en el frontend es {dps}_{group}_{tagType} que corresponde a dps_tag
-                $name = "{$year}_{$month}_WMSCSLATAM_{$market}_{$clientSafe}_{$campaignName}_{$variantKey}_brandlift_b";
-            } else {
-                $name = "{$year}_{$month}_WMSCSLATAM_{$market}_{$clientSafe}_{$campaignName}_Q{$questionNum}_brandlift_b";
-            }
-            // Agregamos las dimensiones al final para evitar colisiones en CM360
-            $name = "{$name}_{$width}x{$height}";
+            // variantKey ({dps}_{group}_{tagType}) or Q{n}; the size suffix avoids CM360 name collisions
+            $name = $this->names->creativeName($campaignName, $variantKey ?: "Q{$questionNum}", $width, $height);
 
             $zipPath = null;
             $currentStep = '';

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Brandlift\AutomateSheetRequest;
 use App\Models\BrandliftEditLog;
 use App\Models\BrandliftStudy;
+use App\Services\CampaignNameFormatter;
 use App\Services\GoogleWorkspaceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class StudySheetController extends Controller
     /**
      * Automate Google Sheet cloning and folder generation
      */
-    public function automateSheet(AutomateSheetRequest $request, GoogleWorkspaceService $googleService): JsonResponse
+    public function automateSheet(AutomateSheetRequest $request, GoogleWorkspaceService $googleService, CampaignNameFormatter $names): JsonResponse
     {
         @set_time_limit(300);
         @ini_set('max_execution_time', '300');
@@ -25,14 +26,7 @@ class StudySheetController extends Controller
         try {
             $market = $request->input('market');
             $campaignName = $request->input('campaign_name');
-            // Reemplazamos espacios en el cliente por guiones bajos si es necesario
-            $clientName = str_replace(' ', '_', $request->input('client_name', 'Client'));
-
-            $year = date('Y');
-            $month = date('m');
-
-            // Construimos: aaaa_mm_WMSCSLATAM_Mercado_cliente_campaña_brandlift_b
-            $newFileName = "{$year}_{$month}_WMSCSLATAM_{$market}_{$clientName}_{$campaignName}_brandlift_b";
+            $newFileName = $names->campaignName($market, $request->input('client_name'), $campaignName);
 
             // Validar si ya existe un estudio activo
             $existingActiveStudy = BrandliftStudy::where('campaign_name', $newFileName)
@@ -85,15 +79,10 @@ class StudySheetController extends Controller
                 $sheetId = $sheetIdOrUrl;
             }
         } else {
-            // Generar automáticamente
+            // Generar automáticamente; campaign_name ya tiene el formato completo
             try {
-                $year = date('Y');
-                $month = date('m');
-                $clientName = str_replace(' ', '_', $study->client_name ?: 'Client');
-                $fileName = "{$year}_{$month}_WMSCSLATAM_{$study->market}_{$clientName}_{$study->campaign_name}_brandlift_b";
-
                 $marketFolderId = $googleService->findOrCreateMarketFolder($study->market);
-                $sheetId = $googleService->duplicateTemplate($fileName, $marketFolderId);
+                $sheetId = $googleService->duplicateTemplate($study->campaign_name, $marketFolderId);
             } catch (\Exception $e) {
                 return response()->json([
                     'success' => false,

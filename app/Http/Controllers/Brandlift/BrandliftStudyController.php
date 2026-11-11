@@ -7,6 +7,7 @@ use App\Http\Requests\Brandlift\StoreBrandliftStudyRequest;
 use App\Models\BrandliftEditLog;
 use App\Models\BrandliftQuestion;
 use App\Models\BrandliftStudy;
+use App\Services\CampaignNameFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,25 +46,15 @@ class BrandliftStudyController extends Controller
      * - sheet_id: Google Sheet ID (optional)
      * - questions: Array of [{question_number, question_text, answers, creative_html}]
      */
-    public function store(StoreBrandliftStudyRequest $request): JsonResponse
+    public function store(StoreBrandliftStudyRequest $request, CampaignNameFormatter $names): JsonResponse
     {
         $market = $request->input('market');
         $user = auth()->user();
 
         try {
-            $study = DB::transaction(function () use ($request, $market, $user) {
+            $study = DB::transaction(function () use ($request, $market, $user, $names) {
                 $campaignNameRaw = $request->input('campaign_name');
-                $clientNameInput = $request->input('client_name');
-                if (empty($clientNameInput)) {
-                    $clientNameInput = 'Client';
-                }
-                $clientName = str_replace(' ', '_', (string) $clientNameInput);
-
-                $year = date('Y');
-                $month = date('m');
-
-                // Construimos: aaaa_mm_WMSCSLATAM_Mercado_cliente_campaña_brandlift_b
-                $formattedCampaignName = "{$year}_{$month}_WMSCSLATAM_{$market}_{$clientName}_{$campaignNameRaw}_brandlift_b";
+                $formattedCampaignName = $names->campaignName($market, $request->input('client_name'), $campaignNameRaw);
 
                 // Validar si ya existe un estudio activo o completado
                 $existingActiveStudy = BrandliftStudy::where('campaign_name', $formattedCampaignName)
