@@ -4477,7 +4477,12 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                     cm360_profile_id: profileId,
                     cm360_advertiser_id: advertiserId,
                     theme_colors: state.theme,
-                    questions: questionsPayload
+                    questions: questionsPayload,
+                    creatives: state.generatedCreatives.map((variant, idx) => ({
+                        question_number: idx + 1,
+                        variant_key: variant.key,
+                        html: variant.html
+                    }))
                 })
             });
             const storeData = await storeRes.json();

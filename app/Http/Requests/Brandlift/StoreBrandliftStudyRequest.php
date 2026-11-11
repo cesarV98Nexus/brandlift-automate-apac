@@ -58,6 +58,10 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
             'questions.*.question_text' => 'required|string',
             'questions.*.answers' => 'required|array|min:2',
             'questions.*.creative_html' => 'nullable|string',
+            'creatives' => 'nullable|array',
+            'creatives.*.question_number' => 'required|integer|min:1',
+            'creatives.*.variant_key' => 'required|string|max:255|distinct',
+            'creatives.*.html' => 'required|string',
             'client_name' => 'nullable|string|max:255',
             'audiences' => 'nullable|array',
             'audiences.*' => [

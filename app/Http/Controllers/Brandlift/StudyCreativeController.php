@@ -8,13 +8,15 @@ use App\Models\BrandliftEditLog;
 use App\Models\BrandliftQuestion;
 use App\Models\BrandliftStudy;
 use App\Services\CampaignManagerService;
+use App\Services\ClickTagInjector;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 
 class StudyCreativeController extends Controller
 {
     public function __construct(
-        private CampaignManagerService $cmService
+        private CampaignManagerService $cmService,
+        private ClickTagInjector $clickTags
     ) {}
 
     /**
@@ -70,23 +72,7 @@ class StudyCreativeController extends Controller
             foreach ($request->input('creatives') as $creativeData) {
                 $qNum = $creativeData['question_number'];
                 $vKey = $creativeData['variant_key'] ?? null;
-                $newHtml = $creativeData['html'];
-
-                // Add clickTag exactly like pushToCM360
-                $clickTagScript = '<script type="text/javascript">'.
-                    'var clickTag = "https://www.wppmedia.com/es";'.
-                    'function handleClick(){window.open(clickTag,"_blank");}'.
-                    '</script>';
-
-                if (stripos($newHtml, '<head>') !== false) {
-                    $newHtml = str_ireplace('<head>', '<head>'.$clickTagScript, $newHtml);
-                } else {
-                    $newHtml = $clickTagScript.$newHtml;
-                }
-
-                if (stripos($newHtml, 'onclick') === false && stripos($newHtml, '<body') !== false) {
-                    $newHtml = preg_replace('/<body([^>]*)>/i', '<body$1 onclick="handleClick()">', $newHtml, 1);
-                }
+                $newHtml = $this->clickTags->inject($creativeData['html']);
 
                 // Find matching creative in DB
                 $query = $study->creatives()->where('question_number', $qNum);

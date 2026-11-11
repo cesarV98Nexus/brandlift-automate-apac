@@ -114,6 +114,10 @@ class BrandliftStudyController extends Controller
                     ]);
                 }
 
+                if (is_array($request->input('creatives'))) {
+                    $this->syncCreatives($study, $request->input('creatives'));
+                }
+
                 // Audit Log
                 BrandliftEditLog::create([
                     'brandlift_study_id' => $study->id,
@@ -151,5 +155,26 @@ class BrandliftStudyController extends Controller
                 'message' => 'Error al guardar el brandlift: '.$e->getMessage(),
             ], 500);
         }
+    }
+
+    /**
+     * Upsert one row per generated variant so the HTML is available without publishing (ZIP, DV360, retries).
+     *
+     * @param  array<int, array{question_number: int, variant_key: string, html: string}>  $creatives
+     */
+    private function syncCreatives(BrandliftStudy $study, array $creatives): void
+    {
+        foreach ($creatives as $creative) {
+            $study->creatives()->updateOrCreate(
+                ['variant_key' => $creative['variant_key']],
+                ['question_number' => $creative['question_number'], 'creative_html' => $creative['html']],
+            );
+        }
+
+        // Variants removed from the form are dropped unless they were already published.
+        $study->creatives()
+            ->whereNotIn('variant_key', array_column($creatives, 'variant_key'))
+            ->whereNull('cm360_creative_id')
+            ->delete();
     }
 }

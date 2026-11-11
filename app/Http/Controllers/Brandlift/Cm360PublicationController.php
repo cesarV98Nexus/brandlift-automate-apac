@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Brandlift;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Brandlift\PushToCm360Request;
-use App\Models\BrandliftCreative;
 use App\Models\BrandliftEditLog;
 use App\Models\BrandliftStudy;
 use App\Services\CampaignManagerService;
@@ -74,18 +73,7 @@ class Cm360PublicationController extends Controller
 
                     // Store creatives mapping for future updates
                     if ($result['success'] && ! empty($result['results'])) {
-                        foreach ($result['results'] as $resItem) {
-                            if (! empty($resItem['creative_id']) && $resItem['status'] === 'success') {
-                                BrandliftCreative::create([
-                                    'brandlift_study_id' => $study->id,
-                                    'question_number' => $resItem['question_number'],
-                                    'variant_key' => $resItem['variant_key'] ?? null,
-                                    'cm360_creative_id' => $resItem['creative_id'],
-                                    'cm360_asset_id' => $resItem['asset_id'] ?? null,
-                                    'creative_html' => $resItem['html'] ?? null,
-                                ]);
-                            }
-                        }
+                        $this->recordCm360Creatives($study, $result['results']);
                     }
                 }
             }
@@ -209,6 +197,8 @@ class Cm360PublicationController extends Controller
                     'cm360_tags' => json_encode($result['results']),
                 ]);
 
+                $this->recordCm360Creatives($study, $result['results'] ?? []);
+
                 BrandliftEditLog::create([
                     'brandlift_study_id' => $study->id,
                     'user_id' => auth()->id(),
@@ -247,6 +237,32 @@ class Cm360PublicationController extends Controller
                 'success' => false,
                 'message' => $errMsg,
             ], 500);
+        }
+    }
+
+    /**
+     * Record CM360 IDs on the study's variant rows (created by `store`) instead of inserting duplicates on every push.
+     *
+     * @param  array<int, array<string, mixed>>  $results
+     */
+    private function recordCm360Creatives(BrandliftStudy $study, array $results): void
+    {
+        foreach ($results as $item) {
+            if (empty($item['creative_id']) || $item['status'] !== 'success') {
+                continue;
+            }
+
+            $variantKey = $item['variant_key'] ?? null;
+            $match = $variantKey
+                ? ['variant_key' => $variantKey]
+                : ['question_number' => $item['question_number'], 'variant_key' => null];
+
+            $study->creatives()->updateOrCreate($match, [
+                'question_number' => $item['question_number'],
+                'cm360_creative_id' => $item['creative_id'],
+                'cm360_asset_id' => $item['asset_id'] ?? null,
+                'creative_html' => $item['html'] ?? null,
+            ]);
         }
     }
 }

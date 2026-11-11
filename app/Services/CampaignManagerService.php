@@ -48,7 +48,8 @@ class CampaignManagerService
     private array $resolvedSiteCache = [];
 
     public function __construct(
-        private CampaignNameFormatter $names
+        private CampaignNameFormatter $names,
+        private ClickTagInjector $clickTags
     ) {
         $client = new Client;
 
@@ -210,25 +211,7 @@ class CampaignManagerService
 
         foreach ($creatives as $creativeData) {
             $questionNum = $creativeData['question_number'];
-            $html = $creativeData['html'];
-
-            // Inject clickTag into the HTML to pass CM360 validation
-            // CM360 requires: 1) clickTag variable declaration, 2) a click handler using window.open
-            $clickTagScript = '<script type="text/javascript">'.
-                'var clickTag = "https://www.wppmedia.com/es";'.
-                'function handleClick(){window.open(clickTag,"_blank");}'.
-                '</script>';
-
-            if (stripos($html, '<head>') !== false) {
-                $html = str_ireplace('<head>', '<head>'.$clickTagScript, $html);
-            } else {
-                $html = $clickTagScript.$html;
-            }
-
-            // Add onclick handler to the body if not present
-            if (stripos($html, 'onclick') === false && stripos($html, '<body') !== false) {
-                $html = preg_replace('/<body([^>]*)>/i', '<body$1 onclick="handleClick()">', $html, 1);
-            }
+            $html = $this->clickTags->inject($creativeData['html']);
 
             $width = $creativeData['width'];
             $height = $creativeData['height'];
@@ -632,7 +615,7 @@ class CampaignManagerService
         $landingPage = new LandingPage;
         $landingPage->setAdvertiserId($advertiserId);
         $landingPage->setName("Default URL - {$campaignName} - ".time());
-        $landingPage->setUrl('https://www.wppmedia.com/es');
+        $landingPage->setUrl(config('brandlift.click_url'));
 
         $lpResponse = $this->service->advertiserLandingPages->insert($profileId, $landingPage);
 
@@ -926,7 +909,7 @@ class CampaignManagerService
             $clickTag->setEventName('clickTag');
 
             $clickThrough = new CreativeClickThroughUrl;
-            $clickThrough->setCustomClickThroughUrl('https://www.wppmedia.com/es');
+            $clickThrough->setCustomClickThroughUrl(config('brandlift.click_url'));
             $clickTag->setClickThroughUrl($clickThrough);
 
             $creative->setClickTags([$clickTag]);
