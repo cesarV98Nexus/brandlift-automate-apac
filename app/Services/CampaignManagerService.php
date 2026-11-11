@@ -49,7 +49,8 @@ class CampaignManagerService
 
     public function __construct(
         private CampaignNameFormatter $names,
-        private ClickTagInjector $clickTags
+        private ClickTagInjector $clickTags,
+        private CreativePackager $packager
     ) {
         $client = new Client;
 
@@ -226,7 +227,7 @@ class CampaignManagerService
             try {
                 // Step 1: Create a .zip file containing the HTML as index.html
                 $currentStep = 'Crear archivo ZIP';
-                $zipPath = $this->createZipFromHtml($html, $name);
+                $zipPath = $this->packager->packageCreative($html);
                 Log::info("CM360 Q{$questionNum}: ZIP created", ['path' => $zipPath]);
 
                 // Step 2: Upload the zip as a creative asset
@@ -804,33 +805,6 @@ class CampaignManagerService
     }
 
     /**
-     * Create a zip file containing the HTML as index.html.
-     *
-     * @param  string  $html  The HTML content
-     * @param  string  $baseName  Base name for the temp file
-     * @return string Path to the created zip file
-     */
-    private function createZipFromHtml(string $html, string $baseName): string
-    {
-        $tempDir = storage_path('app/temp');
-        if (! is_dir($tempDir)) {
-            mkdir($tempDir, 0755, true);
-        }
-
-        $zipPath = "{$tempDir}/{$baseName}.zip";
-
-        $zip = new \ZipArchive;
-        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
-            throw new \RuntimeException("Could not create zip file: {$zipPath}");
-        }
-
-        $zip->addFromString('index.html', $html);
-        $zip->close();
-
-        return $zipPath;
-    }
-
-    /**
      * Upload a creative asset (zip file) to CM360 using the SDK.
      */
     private function uploadCreativeAsset(
@@ -1023,15 +997,19 @@ class CampaignManagerService
     public function updateCreativeHtml(string $profileId, string $advertiserId, string $creativeId, string $newHtml, string $creativeName)
     {
         // 1. Create a ZIP with the new HTML
-        $zipPath = $this->createZipFromHtml($newHtml, $creativeName);
+        $zipPath = $this->packager->packageCreative($newHtml);
 
         // 2. Upload the ZIP as a new asset
-        $assetResponse = $this->uploadCreativeAsset(
-            $profileId,
-            $advertiserId,
-            $zipPath,
-            "{$creativeName}_".time().'.zip'
-        );
+        try {
+            $assetResponse = $this->uploadCreativeAsset(
+                $profileId,
+                $advertiserId,
+                $zipPath,
+                "{$creativeName}_".time().'.zip'
+            );
+        } finally {
+            unlink($zipPath);
+        }
 
         $newAssetIdentifier = $assetResponse->getAssetIdentifier();
 
