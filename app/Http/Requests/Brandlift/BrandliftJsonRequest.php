@@ -2,13 +2,14 @@
 
 namespace App\Http\Requests\Brandlift;
 
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
 abstract class BrandliftJsonRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): bool|Response
     {
         return true;
     }

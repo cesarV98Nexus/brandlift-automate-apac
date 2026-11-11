@@ -2,10 +2,22 @@
 
 namespace App\Http\Requests\Brandlift;
 
+use App\Models\BrandliftStudy;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Gate;
 
 class PushToCm360Request extends BrandliftJsonRequest
 {
+    public function authorize(): bool|Response
+    {
+        $study = BrandliftStudy::find($this->input('study_id'));
+
+        return $study
+            ? Gate::inspect('update', $study)
+            : Gate::inspect('create', [BrandliftStudy::class, $this->input('market')]);
+    }
+
     protected function failureMessage(): string
     {
         return 'Datos de entrada inválidos';

@@ -10,6 +10,7 @@ use App\Models\BrandliftStudy;
 use App\Services\CampaignManagerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class Cm360PublicationController extends Controller
@@ -119,14 +120,7 @@ class Cm360PublicationController extends Controller
 
         $study = BrandliftStudy::with(['questions', 'creatives'])->findOrFail($id);
 
-        // Validar permisos de acceso (mercado y asignación OOO)
-        $user = auth()->user();
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para sincronizar este estudio.',
-            ], 403);
-        }
+        Gate::authorize('update', $study);
 
         $profileId = trim((string) ($request->input('profile_id') ?: $study->cm360_profile_id ?: BrandliftStudy::defaultCm360ProfileIdForMarket($study->market)));
         $advertiserId = trim((string) ($request->input('advertiser_id') ?: $study->cm360_advertiser_id));

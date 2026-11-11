@@ -61,13 +61,6 @@ class StudyTagController extends Controller
         $study = is_numeric($id) ? BrandliftStudy::with(['questions', 'creatives', 'tags'])->findOrFail($id) : BrandliftStudy::findOrFailByLiquidId($id, ['questions', 'creatives', 'tags']);
         $user = auth()->user();
 
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para enviar los tags de este Brandlift.',
-            ], 403);
-        }
-
         // Parse emails (can be array or string with commas/spaces/semicolons/newlines)
         $rawEmails = $request->input('emails');
         $emailList = [];

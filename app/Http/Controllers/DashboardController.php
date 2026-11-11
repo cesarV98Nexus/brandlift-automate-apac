@@ -9,6 +9,7 @@ use App\Services\CampaignManagerService;
 use App\Services\GoogleWorkspaceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -108,14 +109,8 @@ class DashboardController extends Controller
     public function show(int $id): JsonResponse
     {
         $study = BrandliftStudy::with(['questions', 'creatives', 'tags', 'editLogs.user', 'creator'])->findOrFail($id);
-        $user = auth()->user();
 
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para ver este Brandlift.',
-            ], 403);
-        }
+        Gate::authorize('view', $study);
 
         return response()->json([
             'study' => $study,
@@ -132,12 +127,7 @@ class DashboardController extends Controller
         $study = BrandliftStudy::findOrFail($id);
         $user = auth()->user();
 
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para gestionar el seguimiento de este Brandlift.',
-            ], 403);
-        }
+        Gate::authorize('update', $study);
 
         $studyMarket = $study->market;
         $hasGlobal = $user && $user->hasGlobalAccess();
@@ -200,12 +190,7 @@ class DashboardController extends Controller
         $study = BrandliftStudy::findOrFail($id);
         $user = auth()->user();
 
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para asignar usuarios a este Brandlift.',
-            ], 403);
-        }
+        Gate::authorize('update', $study);
 
         $validated = $request->validate([
             'user_ids' => 'nullable|array',
@@ -275,15 +260,9 @@ class DashboardController extends Controller
      */
     public function destroy(int $id): JsonResponse
     {
-        $user = auth()->user();
         $study = BrandliftStudy::findOrFail($id);
 
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para eliminar este Brandlift.',
-            ], 403);
-        }
+        Gate::authorize('delete', $study);
 
         // Delete Google Sheet if present
         if (! empty($study->sheet_id)) {
@@ -313,14 +292,8 @@ class DashboardController extends Controller
     public function removeClickEvent(int $id, CampaignManagerService $cmService): JsonResponse
     {
         $study = BrandliftStudy::with(['questions', 'creatives'])->findOrFail($id);
-        $user = auth()->user();
 
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para gestionar los hotspots de este Brandlift.',
-            ], 403);
-        }
+        Gate::authorize('update', $study);
 
         $hasCm360Data = $study->cm360_profile_id && $study->cm360_advertiser_id;
         $cm360Errors = [];

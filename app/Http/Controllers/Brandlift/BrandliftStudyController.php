@@ -10,6 +10,7 @@ use App\Models\BrandliftStudy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class BrandliftStudyController extends Controller
@@ -23,6 +24,10 @@ class BrandliftStudyController extends Controller
         $editStudy = null;
         if ($editId) {
             $editStudy = BrandliftStudy::findByLiquidId($editId, ['questions', 'creatives']);
+        }
+
+        if ($editStudy) {
+            Gate::authorize('update', $editStudy);
         }
 
         return view('brandlift-form', compact('editStudy'));
@@ -44,12 +49,6 @@ class BrandliftStudyController extends Controller
     {
         $market = $request->input('market');
         $user = auth()->user();
-        if ($user && ! $user->hasMarket($market)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para operar en el mercado seleccionado ('.$market.').',
-            ], 403);
-        }
 
         try {
             $study = DB::transaction(function () use ($request, $market, $user) {

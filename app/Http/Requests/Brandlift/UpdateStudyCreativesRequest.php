@@ -2,10 +2,21 @@
 
 namespace App\Http\Requests\Brandlift;
 
+use App\Models\BrandliftStudy;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Gate;
 
 class UpdateStudyCreativesRequest extends BrandliftJsonRequest
 {
+    public function authorize(): bool|Response
+    {
+        $study = BrandliftStudy::find($this->input('study_id'));
+
+        // A missing study is reported by the `exists` validation rule.
+        return $study ? Gate::inspect('update', $study) : true;
+    }
+
     protected function failureMessage(): string
     {
         return 'Datos de entrada inválidos';

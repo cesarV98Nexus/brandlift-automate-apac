@@ -9,6 +9,7 @@ use App\Models\BrandliftStudy;
 use App\Services\GoogleWorkspaceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 class StudySheetController extends Controller
@@ -74,14 +75,7 @@ class StudySheetController extends Controller
     {
         $study = BrandliftStudy::findOrFail($id);
 
-        // Validar permisos de acceso (mercado y asignación OOO)
-        $user = auth()->user();
-        if ($user && ! $study->canBeAccessedBy($user)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No tienes permisos para modificar este estudio.',
-            ], 403);
-        }
+        Gate::authorize('update', $study);
 
         $sheetIdOrUrl = trim((string) ($request->input('sheet_id') ?? $request->input('sheet_url_or_id', '')));
 

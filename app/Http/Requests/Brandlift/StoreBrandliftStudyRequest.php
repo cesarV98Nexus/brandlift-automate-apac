@@ -2,11 +2,19 @@
 
 namespace App\Http\Requests\Brandlift;
 
+use App\Models\BrandliftStudy;
 use Closure;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Facades\Gate;
 
 class StoreBrandliftStudyRequest extends BrandliftJsonRequest
 {
+    public function authorize(): bool|Response
+    {
+        return Gate::inspect('create', [BrandliftStudy::class, $this->input('market')]);
+    }
+
     protected function failureMessage(): string
     {
         return 'Datos inválidos para guardar el brandlift.';
