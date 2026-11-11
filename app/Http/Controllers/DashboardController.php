@@ -106,11 +106,11 @@ class DashboardController extends Controller
     /**
      * API: Get a single brandlift study with its questions.
      */
-    public function show(int $id): JsonResponse
+    public function show(BrandliftStudy $study): JsonResponse
     {
-        $study = BrandliftStudy::with(['questions', 'creatives', 'tags', 'editLogs.user', 'creator'])->findOrFail($id);
-
         Gate::authorize('view', $study);
+
+        $study->load(['questions', 'creatives', 'tags', 'editLogs.user', 'creator']);
 
         return response()->json([
             'study' => $study,
@@ -122,9 +122,8 @@ class DashboardController extends Controller
      * - Local users only see active profiles belonging to the study's country/market.
      * - Admin and Designer roles see all active profiles across all markets.
      */
-    public function assignableUsers(int $id): JsonResponse
+    public function assignableUsers(BrandliftStudy $study): JsonResponse
     {
-        $study = BrandliftStudy::findOrFail($id);
         $user = auth()->user();
 
         Gate::authorize('update', $study);
@@ -185,9 +184,8 @@ class DashboardController extends Controller
     /**
      * API: Save assigned users in copy (OOO / follow-up) for a study.
      */
-    public function assignUsers(Request $request, int $id): JsonResponse
+    public function assignUsers(Request $request, BrandliftStudy $study): JsonResponse
     {
-        $study = BrandliftStudy::findOrFail($id);
         $user = auth()->user();
 
         Gate::authorize('update', $study);
@@ -258,10 +256,8 @@ class DashboardController extends Controller
     /**
      * API: Delete a brandlift study and its associated Google Sheet.
      */
-    public function destroy(int $id): JsonResponse
+    public function destroy(BrandliftStudy $study): JsonResponse
     {
-        $study = BrandliftStudy::findOrFail($id);
-
         Gate::authorize('delete', $study);
 
         // Delete Google Sheet if present
@@ -289,11 +285,11 @@ class DashboardController extends Controller
     /**
      * API: Remove click redirect event from a study's HTML and update CM360 if pushed.
      */
-    public function removeClickEvent(int $id, CampaignManagerService $cmService): JsonResponse
+    public function removeClickEvent(BrandliftStudy $study, CampaignManagerService $cmService): JsonResponse
     {
-        $study = BrandliftStudy::with(['questions', 'creatives'])->findOrFail($id);
-
         Gate::authorize('update', $study);
+
+        $study->load(['questions', 'creatives']);
 
         $hasCm360Data = $study->cm360_profile_id && $study->cm360_advertiser_id;
         $cm360Errors = [];
@@ -363,7 +359,7 @@ class DashboardController extends Controller
     /**
      * API: Toggle active / inactive status of a brandlift study and sync with CM360.
      */
-    public function toggleStatus(int $id, CampaignManagerService $cmService, Request $request): JsonResponse
+    public function toggleStatus(BrandliftStudy $study, CampaignManagerService $cmService, Request $request): JsonResponse
     {
         return response()->json([
             'success' => false,

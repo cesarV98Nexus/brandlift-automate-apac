@@ -215,7 +215,7 @@
             justify-content: center;
             align-items: flex-start;
             background: #090e17;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 15%, rgba(176, 244, 103, 0.05) 0%, transparent 40%),
                 radial-gradient(circle at 85% 85%, rgba(147, 223, 227, 0.05) 0%, transparent 40%);
         }
@@ -881,7 +881,7 @@
     <!-- ===== STAGE ===== -->
     <main class="preview-stage">
         <div id="simulated-viewport" class="simulated-viewport">
-            
+
             <!-- Mock Site Navigation -->
             <header class="mock-site-header">
                 <div class="mock-top-strip">
@@ -928,13 +928,13 @@
 
             <!-- Mock Article & Ad Container -->
             <div class="mock-content-grid">
-                
+
                 <!-- Article Column -->
                 <article class="article-body">
                     <span class="article-category">Lorem Ipsum Dolor</span>
                     <h1 class="article-title">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt</h1>
                     <p class="article-lead">Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
-                    
+
                     <div class="article-meta">
                         <div class="author-avatar">LI</div>
                         <div class="author-info">
@@ -951,7 +951,7 @@
                     <div class="mobile-ad-placeholder">
                         <div class="ad-card-wrapper" style="max-width: 330px;">
                             <div class="ad-iframe-frame" style="width: {{ $study->creative_width ?? 300 }}px; height: {{ $study->creative_height ?? 250 }}px;">
-                                <iframe id="mobile-ad-iframe" src="{{ route('brandlift.public-creative-html', ['id' => $study->liquid_id]) }}" width="{{ $study->creative_width ?? 300 }}" height="{{ $study->creative_height ?? 250 }}" scrolling="no" loading="eager" allow="autoplay; fullscreen"></iframe>
+                                <iframe id="mobile-ad-iframe" src="{{ route('brandlift.public-creative-html', ['study' => $study->liquid_id]) }}" width="{{ $study->creative_width ?? 300 }}" height="{{ $study->creative_height ?? 250 }}" scrolling="no" loading="eager" allow="autoplay; fullscreen"></iframe>
                             </div>
                         </div>
                     </div>
@@ -987,7 +987,7 @@
                 <aside class="ad-sidebar-slot">
                     <div class="ad-card-wrapper">
                         <div class="ad-iframe-frame" style="width: {{ $study->creative_width ?? 300 }}px; height: {{ $study->creative_height ?? 250 }}px;">
-                            <iframe id="desktop-ad-iframe" src="{{ route('brandlift.public-creative-html', ['id' => $study->liquid_id]) }}" width="{{ $study->creative_width ?? 300 }}" height="{{ $study->creative_height ?? 250 }}" scrolling="no" loading="eager" allow="autoplay; fullscreen"></iframe>
+                            <iframe id="desktop-ad-iframe" src="{{ route('brandlift.public-creative-html', ['study' => $study->liquid_id]) }}" width="{{ $study->creative_width ?? 300 }}" height="{{ $study->creative_height ?? 250 }}" scrolling="no" loading="eager" allow="autoplay; fullscreen"></iframe>
                         </div>
                     </div>
 
@@ -1047,7 +1047,7 @@
 
             const viewport = document.getElementById('simulated-viewport');
             viewport.classList.remove('is-mobile', 'is-tablet', 'is-desktop');
-            
+
             if (mode === 'mobile') {
                 viewport.classList.add('is-mobile');
                 viewport.style.maxWidth = '375px';
@@ -1063,7 +1063,7 @@
         }
 
         function reloadAdFrame() {
-            const baseSrc = currentCreativeId 
+            const baseSrc = currentCreativeId
                 ? `/preview/{{ $study->liquid_id }}/creative/${currentCreativeId}`
                 : `/preview/{{ $study->liquid_id }}/creative`;
 

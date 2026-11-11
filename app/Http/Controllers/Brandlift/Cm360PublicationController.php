@@ -51,7 +51,7 @@ class Cm360PublicationController extends Controller
 
             // Update the brandlift study record if study_id was provided
             if ($studyId = $request->input('study_id')) {
-                $study = BrandliftStudy::find($studyId);
+                $study = $request->study();
                 if ($study) {
                     $campaignId = null;
                     if ($result['success'] && ! empty($result['results'])) {
@@ -113,14 +113,14 @@ class Cm360PublicationController extends Controller
     /**
      * Reintentar sincronización con Google Campaign Manager 360 para un estudio.
      */
-    public function retrySync(Request $request, int $id): JsonResponse
+    public function retrySync(Request $request, BrandliftStudy $study): JsonResponse
     {
         @set_time_limit(300);
         @ini_set('max_execution_time', '300');
 
-        $study = BrandliftStudy::with(['questions', 'creatives'])->findOrFail($id);
-
         Gate::authorize('update', $study);
+
+        $study->load(['questions', 'creatives']);
 
         $profileId = trim((string) ($request->input('profile_id') ?: $study->cm360_profile_id ?: BrandliftStudy::defaultCm360ProfileIdForMarket($study->market)));
         $advertiserId = trim((string) ($request->input('advertiser_id') ?: $study->cm360_advertiser_id));

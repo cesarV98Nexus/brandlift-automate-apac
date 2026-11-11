@@ -33,8 +33,8 @@ Route::post('/api/brandlift/submit', [SurveyResponseController::class, 'submitRe
     ->withoutMiddleware([VerifyCsrfToken::class]);
 
 // Vista Previa Pública (Simulador Web Responsive para compartir)
-Route::get('/preview/{id}', [PublicPreviewController::class, 'publicPreview'])->name('brandlift.public-preview');
-Route::get('/preview/{id}/creative/{creativeId?}', [PublicPreviewController::class, 'publicCreativeHtml'])->name('brandlift.public-creative-html');
+Route::get('/preview/{study}', [PublicPreviewController::class, 'publicPreview'])->name('brandlift.public-preview');
+Route::get('/preview/{study}/creative/{creativeId?}', [PublicPreviewController::class, 'publicCreativeHtml'])->name('brandlift.public-creative-html');
 
 // Rutas Protegidas por Autenticación
 Route::middleware('auth')->group(function () {
@@ -66,20 +66,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/brandlift/store', [BrandliftStudyController::class, 'store']);
     Route::post('/api/brandlift/store-tags', [StudyTagController::class, 'storeTags']);
     Route::post('/api/brandlift/update-creatives', [StudyCreativeController::class, 'updateCreatives']);
-    Route::post('/api/brandlift/{id}/send-tags', [StudyTagController::class, 'sendTagsEmail'])->name('brandlift.send-tags');
+    Route::post('/api/brandlift/{study}/send-tags', [StudyTagController::class, 'sendTagsEmail'])->name('brandlift.send-tags');
 
     Route::post('/api/brandlift/push-to-cm360', [Cm360PublicationController::class, 'pushToCM360']);
     Route::post('/api/brandlift/automate-sheet', [StudySheetController::class, 'automateSheet']);
-    Route::post('/api/brandlift/{id}/retry-sync', [Cm360PublicationController::class, 'retrySync'])->name('brandlift.retry-sync');
-    Route::post('/api/brandlift/{id}/link-sheet', [StudySheetController::class, 'linkSheet'])->name('brandlift.link-sheet');
+    Route::post('/api/brandlift/{study}/retry-sync', [Cm360PublicationController::class, 'retrySync'])->name('brandlift.retry-sync');
+    Route::post('/api/brandlift/{study}/link-sheet', [StudySheetController::class, 'linkSheet'])->name('brandlift.link-sheet');
 
     Route::get('/api/brandlift/history', [DashboardController::class, 'apiList']);
-    Route::get('/api/brandlift/history/{id}', [DashboardController::class, 'show']);
-    Route::get('/api/brandlift/history/{id}/assignable-users', [DashboardController::class, 'assignableUsers']);
-    Route::post('/api/brandlift/history/{id}/assign-users', [DashboardController::class, 'assignUsers']);
-    Route::delete('/api/brandlift/history/{id}', [DashboardController::class, 'destroy']);
-    Route::post('/api/brandlift/history/{id}/remove-click', [DashboardController::class, 'removeClickEvent']);
-    Route::post('/api/brandlift/history/{id}/toggle-status', [DashboardController::class, 'toggleStatus']);
+    Route::get('/api/brandlift/history/{study}', [DashboardController::class, 'show']);
+    Route::get('/api/brandlift/history/{study}/assignable-users', [DashboardController::class, 'assignableUsers']);
+    Route::post('/api/brandlift/history/{study}/assign-users', [DashboardController::class, 'assignUsers']);
+    Route::delete('/api/brandlift/history/{study}', [DashboardController::class, 'destroy']);
+    Route::post('/api/brandlift/history/{study}/remove-click', [DashboardController::class, 'removeClickEvent']);
+    Route::post('/api/brandlift/history/{study}/toggle-status', [DashboardController::class, 'toggleStatus']);
 
     // API Privadas de CM360
     Route::get('/api/cm360/profiles', [Cm360CatalogController::class, 'profiles']);

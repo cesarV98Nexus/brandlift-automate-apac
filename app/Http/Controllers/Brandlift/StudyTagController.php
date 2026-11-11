@@ -23,7 +23,7 @@ class StudyTagController extends Controller
     {
         try {
             DB::transaction(function () use ($request) {
-                $study = BrandliftStudy::findOrFail($request->input('study_id'));
+                $study = $request->study();
 
                 // Actualizar status del study si fue exitoso
                 $study->update([
@@ -56,9 +56,9 @@ class StudyTagController extends Controller
     /**
      * Send generated tags and campaign excel to multiple email recipients.
      */
-    public function sendTagsEmail(int|string $id, SendTagsEmailRequest $request): JsonResponse
+    public function sendTagsEmail(BrandliftStudy $study, SendTagsEmailRequest $request): JsonResponse
     {
-        $study = is_numeric($id) ? BrandliftStudy::with(['questions', 'creatives', 'tags'])->findOrFail($id) : BrandliftStudy::findOrFailByLiquidId($id, ['questions', 'creatives', 'tags']);
+        $study->load(['questions', 'creatives', 'tags']);
         $user = auth()->user();
 
         // Parse emails (can be array or string with commas/spaces/semicolons/newlines)

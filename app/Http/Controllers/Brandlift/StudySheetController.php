@@ -71,10 +71,8 @@ class StudySheetController extends Controller
     /**
      * Vincular o generar hoja de cálculo de Google Sheets para un estudio.
      */
-    public function linkSheet(Request $request, int $id, GoogleWorkspaceService $googleService): JsonResponse
+    public function linkSheet(Request $request, BrandliftStudy $study, GoogleWorkspaceService $googleService): JsonResponse
     {
-        $study = BrandliftStudy::findOrFail($id);
-
         Gate::authorize('update', $study);
 
         $sheetIdOrUrl = trim((string) ($request->input('sheet_id') ?? $request->input('sheet_url_or_id', '')));

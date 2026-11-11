@@ -26,7 +26,7 @@ class StudyCreativeController extends Controller
         @ini_set('max_execution_time', '300');
 
         try {
-            $study = BrandliftStudy::with('creatives')->findOrFail($request->input('study_id'));
+            $study = $request->study()->load('creatives');
 
             // 1. Update questions in DB if provided
             if ($request->has('questions')) {

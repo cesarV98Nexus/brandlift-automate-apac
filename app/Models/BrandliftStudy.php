@@ -104,21 +104,15 @@ class BrandliftStudy extends Model
     }
 
     /**
-     * Find a study by its Liquid ID or throw 404.
+     * Resolve `{study}` route parameters from either a Liquid ID (bl_xxx) or a numeric ID.
      */
-    public static function findOrFailByLiquidId(string|int $liquidId, array $with = []): self
+    public function resolveRouteBinding($value, $field = null): ?self
     {
-        $id = is_numeric($liquidId) ? (int) $liquidId : LiquidId::decode((string) $liquidId);
-        if (! $id) {
-            abort(404, 'Brandlift no encontrado.');
+        if ($field !== null) {
+            return parent::resolveRouteBinding($value, $field);
         }
 
-        $query = static::query();
-        if (! empty($with)) {
-            $query->with($with);
-        }
-
-        return $query->findOrFail($id);
+        return static::findByLiquidId((string) $value);
     }
 
     /**
@@ -347,4 +341,3 @@ class BrandliftStudy extends Model
         return $query;
     }
 }
-

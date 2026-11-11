@@ -11,7 +11,7 @@ class PushToCm360Request extends BrandliftJsonRequest
 {
     public function authorize(): bool|Response
     {
-        $study = BrandliftStudy::find($this->input('study_id'));
+        $study = $this->study();
 
         return $study
             ? Gate::inspect('update', $study)

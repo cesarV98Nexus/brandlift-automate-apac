@@ -11,9 +11,9 @@ class PublicPreviewController extends Controller
     /**
      * Public responsive website simulation preview for sharing.
      */
-    public function publicPreview(string|int $id)
+    public function publicPreview(BrandliftStudy $study)
     {
-        $study = BrandliftStudy::findOrFailByLiquidId($id, ['questions', 'creatives']);
+        $study->load(['questions', 'creatives']);
 
         return view('public-preview', compact('study'));
     }
@@ -21,9 +21,9 @@ class PublicPreviewController extends Controller
     /**
      * Serve the raw HTML of a creative for embedding inside an iframe.
      */
-    public function publicCreativeHtml(string|int $id, string|int|null $creativeId = null)
+    public function publicCreativeHtml(BrandliftStudy $study, string|int|null $creativeId = null)
     {
-        $study = BrandliftStudy::findOrFailByLiquidId($id, ['questions', 'creatives']);
+        $study->load(['questions', 'creatives']);
 
         $html = null;
         if ($creativeId) {

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Brandlift;
 
+use App\Models\BrandliftStudy;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
@@ -9,9 +10,19 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 abstract class BrandliftJsonRequest extends FormRequest
 {
+    private ?BrandliftStudy $resolvedStudy = null;
+
     public function authorize(): bool|Response
     {
         return true;
+    }
+
+    /**
+     * Study referenced by `study_id` in the payload, looked up once and shared with the controller.
+     */
+    public function study(): ?BrandliftStudy
+    {
+        return $this->resolvedStudy ??= BrandliftStudy::find($this->input('study_id'));
     }
 
     /**
