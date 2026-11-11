@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Http\Requests\Brandlift;
+
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
+
+class StoreBrandliftStudyRequest extends BrandliftJsonRequest
+{
+    protected function failureMessage(): string
+    {
+        return 'Datos inválidos para guardar el brandlift.';
+    }
+
+    /**
+     * Normalize empty optional fields to null so nullable rules (e.g. end_date) don't fail.
+     */
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        foreach (['end_date', 'investment', 'cm360_site_id', 'cm360_profile_id', 'cm360_advertiser_id', 'campaign_objective'] as $field) {
+            if ($this->input($field) === '') {
+                $normalized[$field] = null;
+            }
+        }
+
+        if (is_array($this->input('audiences'))) {
+            $normalized['audiences'] = array_map(fn ($a) => is_string($a) ? trim($a) : $a, $this->input('audiences'));
+        }
+
+        $this->merge($normalized);
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'market' => 'required|string|max:50',
+            'campaign_name' => 'required|string|max:255',
+            'campaign_objective' => 'nullable|string|max:255',
+            'question_count' => 'required|integer|min:1',
+            'creative_width' => 'required|integer|min:1',
+            'creative_height' => 'required|integer|min:1',
+            'sheet_id' => 'nullable|string',
+            'questions' => 'required|array|min:1|max:2',
+            'questions.*.question_number' => 'required|integer|min:1',
+            'questions.*.question_text' => 'required|string',
+            'questions.*.answers' => 'required|array|min:2',
+            'questions.*.creative_html' => 'nullable|string',
+            'client_name' => 'nullable|string|max:255',
+            'audiences' => 'nullable|array',
+            'audiences.*' => [
+                'required',
+                'string',
+                'distinct:ignore_case',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $clean = strtolower(str_replace([' ', '_', '-'], '', (string) $value));
+                    if (in_array($clean, ['adexposed', 'control'])) {
+                        $fail("No es necesario agregar '{$value}' como audiencia, ya que la plataforma las genera automáticamente por defecto.");
+                    }
+                },
+            ],
+            'dps_tags' => 'nullable|array',
+            'end_date' => 'nullable|date|after_or_equal:today',
+            'investment' => 'nullable|string',
+            'cm360_site_id' => 'nullable|string',
+            'cm360_profile_id' => 'nullable|string',
+            'cm360_advertiser_id' => 'nullable|string',
+            'theme_colors' => 'nullable',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'end_date.after_or_equal' => 'La fecha de finalización no puede ser una fecha pasada.',
+            'audiences.*.required' => 'No se permiten grupos de audiencia con nombres vacíos.',
+            'audiences.*.distinct' => 'No se pueden repetir los nombres de los grupos de audiencia.',
+        ];
+    }
+}

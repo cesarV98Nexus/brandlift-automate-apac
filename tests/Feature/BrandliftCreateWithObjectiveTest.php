@@ -86,7 +86,7 @@ class BrandliftCreateWithObjectiveTest extends TestCase
             'creative_height' => 250,
         ]);
 
-        $response = $this->actingAs($user)->get('/brandlift?edit_id=' . $study->liquid_id);
+        $response = $this->actingAs($user)->get('/brandlift?edit_id='.$study->liquid_id);
 
         $response->assertOk();
         $response->assertSee('value="Consideración de producto"', false);
@@ -141,6 +141,10 @@ class BrandliftCreateWithObjectiveTest extends TestCase
         $response = $this->actingAs($user)->postJson('/api/brandlift/store', $payload);
 
         $response->assertStatus(422);
+        $response->assertJson([
+            'success' => false,
+            'message' => 'Datos inválidos para guardar el brandlift.',
+        ]);
         $response->assertJsonValidationErrors(['audiences.0']);
 
         // Test with Control
