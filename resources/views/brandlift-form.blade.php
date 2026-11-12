@@ -1,4 +1,4 @@
-<x-layouts.app title="Creador de brandlifts — WPP Media" description="Herramienta para crear creativos de Brandlift automáticos para Campaign Manager 360" :header="isset($editStudy) && $editStudy ? 'Editar brandlift' : 'Crear brandlift'" active="brandlift">
+<x-layouts.app :title="__('Creador de brandlifts') . ' — WPP Media'" :description="__('Herramienta para crear creativos de Brandlift automáticos para Campaign Manager 360')" :header="isset($editStudy) && $editStudy ? __('Editar brandlift') : __('Crear brandlift')" active="brandlift">
     <x-slot:head>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -14,11 +14,11 @@
         <div style="background: rgba(176, 244, 103, 0.15); border: 1px solid rgba(176, 244, 103, 0.3); border-radius: var(--radius-md); padding: 12px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <span style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--wpp-lime); color: var(--wpp-navy);"><span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px;">edit</span></span>
-                <div style="font-size: 14px; font-weight: 700; color: var(--wpp-navy);">Modo Edición: {{ $editStudy->campaign_name }}</div>
+                <div style="font-size: 14px; font-weight: 700; color: var(--wpp-navy);">{{ __('Modo Edición: :name', ['name' => $editStudy->campaign_name]) }}</div>
             </div>
             <a href="/dashboard" style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-sm); background: #ffffff; border: 1px solid var(--border-card); color: var(--text-primary); font-size: 12px; font-weight: 600; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
-                Volver al Dashboard
+                {{ __('Volver al Dashboard') }}
             </a>
         </div>
         @endif
@@ -40,8 +40,8 @@
                                 </div>
                             </div>
                             <div class="ruixen-step-text">
-                                <span class="ruixen-step-title">Información general</span>
-                                <span class="ruixen-step-desc">Configuración inicial y campaña</span>
+                                <span class="ruixen-step-title">{{ __('Información general') }}</span>
+                                <span class="ruixen-step-desc">{{ __('Configuración inicial y campaña') }}</span>
                             </div>
                         </div>
 
@@ -58,8 +58,8 @@
                                 </div>
                             </div>
                             <div class="ruixen-step-text">
-                                <span class="ruixen-step-title">Preguntas</span>
-                                <span class="ruixen-step-desc">Configura preguntas y creativos</span>
+                                <span class="ruixen-step-title">{{ __('Preguntas') }}</span>
+                                <span class="ruixen-step-desc">{{ __('Configura preguntas y creativos') }}</span>
                             </div>
                         </div>
                     </div>
@@ -89,9 +89,9 @@
                                         }
                                     @endphp
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2); {{ $isSingleMarket ? 'display: none;' : '' }}">
-                                        <label for="bl-market-step1">Mercado <span class="required">*</span></label>
+                                        <label for="bl-market-step1">{{ __('Mercado') }} <span class="required">*</span></label>
                                         <select id="bl-market-step1" class="form-select" required>
-                                            <option value="" data-country="">Selecciona un mercado...</option>
+                                            <option value="" data-country="">{{ __('Selecciona un mercado...') }}</option>
                                             @foreach($marketOptions as $code => $mDef)
                                                 <option value="{{ $code }}" data-country="{{ $mDef['country'] }}" {{ $selectedMarket === $code ? 'selected' : '' }}>
                                                     {{ $mDef['name'] }} ({{ $code }})
@@ -105,26 +105,26 @@
 
                                     <!-- CM360 Integration Fields -->
                                     <div class="form-group" style="display:none;">
-                                        <label for="cm360-profile-id">Profile (Agencia/Red) <span id="profile-loader" style="font-size:11px; margin-left:8px; color:var(--accent-blue-light)">Cargando...</span></label>
+                                        <label for="cm360-profile-id">{{ __('Profile (Agencia/Red)') }} <span id="profile-loader" style="font-size:11px; margin-left:8px; color:var(--accent-blue-light)">{{ __('Cargando...') }}</span></label>
                                         <select id="cm360-profile-id" class="form-select">
-                                            <option value="">Cargando perfiles...</option>
+                                            <option value="">{{ __('Cargando perfiles...') }}</option>
                                         </select>
                                     </div>
 
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2); position: relative;">
-                                        <label for="cm360-advertiser-search">Anunciante (Advertiser CM360) <span class="required">*</span> <span id="advertiser-loader" style="display:none; font-size:11px; margin-left:8px; color:var(--accent-blue-light)">Cargando...</span></label>
+                                        <label for="cm360-advertiser-search">{{ __('Anunciante (Advertiser CM360)') }} <span class="required">*</span> <span id="advertiser-loader" style="display:none; font-size:11px; margin-left:8px; color:var(--accent-blue-light)">{{ __('Cargando...') }}</span></label>
                                         <select id="cm360-advertiser-id" class="form-select" style="display: none;" {{ !empty($editStudy) ? '' : 'disabled' }}>
                                             @if(!empty($editStudy?->client_name) || !empty($editStudy?->cm360_advertiser_id))
                                                 <option value="{{ $editStudy->cm360_advertiser_id ?? '' }}" selected>
-                                                    {{ $editStudy->client_name ?? 'Anunciante' }} {{ $editStudy->cm360_advertiser_id ? '('.$editStudy->cm360_advertiser_id.')' : '' }}
+                                                    {{ $editStudy->client_name ?? __('Anunciante') }} {{ $editStudy->cm360_advertiser_id ? '('.$editStudy->cm360_advertiser_id.')' : '' }}
                                                 </option>
                                             @else
-                                                <option value="">Selecciona un mercado primero...</option>
+                                                <option value="">{{ __('Selecciona un mercado primero...') }}</option>
                                             @endif
                                         </select>
                                         <div id="adv-combobox-wrapper" style="position: relative; width: 100%;">
                                             <input type="text" id="cm360-advertiser-search" class="form-select"
-                                                placeholder="{{ !empty($editStudy?->client_name) ? ($editStudy->client_name.' '.($editStudy->cm360_advertiser_id ? '('.$editStudy->cm360_advertiser_id.')' : '')) : 'Selecciona un mercado primero...' }}"
+                                                placeholder="{{ !empty($editStudy?->client_name) ? ($editStudy->client_name.' '.($editStudy->cm360_advertiser_id ? '('.$editStudy->cm360_advertiser_id.')' : '')) : __('Selecciona un mercado primero...') }}"
                                                 value="{{ !empty($editStudy?->client_name) ? ($editStudy->client_name.' '.($editStudy->cm360_advertiser_id ? '('.$editStudy->cm360_advertiser_id.')' : '')) : '' }}"
                                                 autocomplete="off"
                                                 spellcheck="false"
@@ -136,42 +136,42 @@
                                     </div>
 
                                     <div class="form-group" style="display: none; padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label for="cm360-site-id">Medio (Site CM360) <span class="required">*</span> <span id="site-loader" style="display:none; font-size:11px; margin-left:8px; color:var(--accent-blue-light)">Cargando...</span></label>
+                                        <label for="cm360-site-id">{{ __('Medio (Site CM360)') }} <span class="required">*</span> <span id="site-loader" style="display:none; font-size:11px; margin-left:8px; color:var(--accent-blue-light)">{{ __('Cargando...') }}</span></label>
                                         <select id="cm360-site-id" class="form-select" {{ !empty($editStudy) ? '' : 'disabled' }}>
                                             @if(!empty($editStudy?->cm360_site_id))
                                                 <option value="{{ $editStudy->cm360_site_id }}" selected>Site ({{ $editStudy->cm360_site_id }})</option>
                                             @else
-                                                <option value="">Selecciona un mercado primero...</option>
+                                                <option value="">{{ __('Selecciona un mercado primero...') }}</option>
                                             @endif
                                         </select>
                                     </div>
 
                                     <div class="form-group" style="display: none; padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label for="bl-client-step1">Cliente <span class="required">*</span></label>
-                                        <input type="text" id="bl-client-step1" class="form-control" value="{{ $editStudy->client_name ?? '' }}" placeholder="Se autocompleta con el anunciante">
+                                        <label for="bl-client-step1">{{ __('Cliente') }} <span class="required">*</span></label>
+                                        <input type="text" id="bl-client-step1" class="form-control" value="{{ $editStudy->client_name ?? '' }}" placeholder="{{ __('Se autocompleta con el anunciante') }}">
                                     </div>
 
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label for="bl-campaign-name-step1">Nombre de la campaña <span class="required">*</span></label>
-                                        <input type="text" id="bl-campaign-name-step1" class="form-input" value="{{ $editStudy->campaign_name ?? '' }}" placeholder="Ej.: Campaña de verano 2026" required>
+                                        <label for="bl-campaign-name-step1">{{ __('Nombre de la campaña') }} <span class="required">*</span></label>
+                                        <input type="text" id="bl-campaign-name-step1" class="form-input" value="{{ $editStudy->campaign_name ?? '' }}" placeholder="{{ __('Ej.: Campaña de verano 2026') }}" required>
                                     </div>
 
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label for="bl-campaign-objective-step1">Objetivo de campaña</label>
-                                        <input type="text" id="bl-campaign-objective-step1" class="form-input" value="{{ $editStudy->campaign_objective ?? '' }}" placeholder="Ej.: Recordación de marca, Awareness, Consideración...">
+                                        <label for="bl-campaign-objective-step1">{{ __('Objetivo de campaña') }}</label>
+                                        <input type="text" id="bl-campaign-objective-step1" class="form-input" value="{{ $editStudy->campaign_objective ?? '' }}" placeholder="{{ __('Ej.: Recordación de marca, Awareness, Consideración...') }}">
                                     </div>
 
                                     <div class="form-row-2col" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
                                         <div class="form-group" style="margin-bottom: 0;">
-                                            <label for="bl-investment-step1">Inversión / bonificado <span class="required">*</span></label>
+                                            <label for="bl-investment-step1">{{ __('Inversión / bonificado') }} <span class="required">*</span></label>
                                             <div style="position: relative; display: flex; align-items: center;">
                                                 <span style="position: absolute; left: 16px; color: var(--text-muted); font-weight: 600; font-size: 15px;">$</span>
-                                                <input type="text" id="bl-investment-step1" class="form-input" style="padding-left: 32px;" value="{{ $editStudy->investment ?? '' }}" placeholder="Ej: 5,000.00" required>
+                                                <input type="text" id="bl-investment-step1" class="form-input" style="padding-left: 32px;" value="{{ $editStudy->investment ?? '' }}" placeholder="{{ __('Ej: 5,000.00') }}" required>
                                             </div>
                                         </div>
 
                                         <div class="form-group" style="margin-bottom: 0;">
-                                            <label for="bl-end-date-step1">Fin de la campaña <span class="required">*</span></label>
+                                            <label for="bl-end-date-step1">{{ __('Fin de la campaña') }} <span class="required">*</span></label>
                                             <div style="position: relative; width: 100%; cursor: pointer;" onclick="document.getElementById('bl-end-date-step1')?.showPicker?.()">
                                                 <input type="text" id="bl-end-date-visual" class="form-input" value="{{ !empty($editStudy->end_date) ? date('d/m/Y', strtotime($editStudy->end_date)) : '' }}" placeholder="-- / -- / ----" readonly style="cursor: pointer; background: var(--bg-input); pointer-events: none; color: var(--text-primary);">
                                                 <input type="date" id="bl-end-date-step1" class="form-input" value="{{ $editStudy->end_date ?? '' }}" min="{{ date('Y-m-d') }}" required style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2;" onclick="try { this.showPicker(); } catch(e) {}" onchange="
@@ -180,7 +180,7 @@
                                                         const today = new Date().toLocaleDateString('en-CA');
                                                         if (this.value < today) {
                                                             if (typeof showToast === 'function') {
-                                                                showToast('La fecha de finalización no puede ser una fecha pasada', true);
+                                                                showToast(@js(__('La fecha de finalización no puede ser una fecha pasada')), true);
                                                             }
                                                             this.value = '';
                                                             visual.value = '';
@@ -199,10 +199,10 @@
                                     </div>
 
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label>¿Para qué DSP requieres tags?<span class="required">*</span></label>
+                                        <label>{{ __('¿Para qué DSP requieres tags?') }}<span class="required">*</span></label>
                                         <div style="font-size: 12px; color: var(--text-muted); margin-top: -4px; margin-bottom: 12px; line-height: 1.45; display: flex; align-items: flex-start; gap: 6px;">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; margin-top: 2px; color: var(--accent-lime);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                                            <span>Esto es para el click del audit de cada plataforma. En caso de TTD, Sonata, Amazon, una vez pase el audit, se debe quitar el hotspot de click.</span>
+                                            <span>{{ __('Esto es para el click del audit de cada plataforma. En caso de TTD, Sonata, Amazon, una vez pase el audit, se debe quitar el hotspot de click.') }}</span>
                                         </div>
                                         <div class="dps-toggles-grid tag-type-options">
                                             @foreach(['DV360' => 'DV360', 'TTD' => 'TTD - The Trade Desk', 'Sonata' => 'Sonata', 'Amazon' => 'Amazon'] as $dsp => $dspLabel)
@@ -222,8 +222,8 @@
                                     <!-- Groups -->
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
                                         <label style="display: flex; align-items: center; gap: 6px; position: relative;">
-                                            Grupos de audiencia
-                                            <span class="custom-tooltip" data-tooltip="Opcional: Si tu campaña cuenta con una segmentación de audiencias, completa este campo para generar tags específicos para cada una.">
+                                            {{ __('Grupos de audiencia') }}
+                                            <span class="custom-tooltip" data-tooltip="{{ __('Opcional: Si tu campaña cuenta con una segmentación de audiencias, completa este campo para generar tags específicos para cada una.') }}">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                                             </span>
                                         </label>
@@ -232,37 +232,37 @@
                                                 @if(!empty($editStudy?->audiences) && is_array($editStudy->audiences))
                                                     @foreach($editStudy->audiences as $audIdx => $audName)
                                                         <div class="group-item" data-group-index="{{ $audIdx }}">
-                                                            <input type="text" class="group-name-input" placeholder="Nombre de audiencia..." value="{{ $audName }}" size="14">
-                                                            <button type="button" class="btn-remove-group" title="Eliminar audiencia"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">close</span></button>
+                                                            <input type="text" class="group-name-input" placeholder="{{ __('Nombre de audiencia...') }}" value="{{ $audName }}" size="14">
+                                                            <button type="button" class="btn-remove-group" title="{{ __('Eliminar audiencia') }}"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">close</span></button>
                                                         </div>
                                                     @endforeach
                                                 @endif
                                             </div>
                                             <button type="button" class="btn-add-group" id="btn-add-group">
                                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                                                Agregar audiencia
+                                                {{ __('Agregar audiencia') }}
                                             </button>
                                         </div>
                                         <div id="groups-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                            <span>No se pueden repetir los nombres de los grupos de audiencia.</span>
+                                            <span>{{ __('No se pueden repetir los nombres de los grupos de audiencia.') }}</span>
                                         </div>
                                         <div id="groups-reserved-warning" style="display: none; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 14px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.45); box-shadow: 0 0 12px rgba(239, 68, 68, 0.3), inset 0 0 8px rgba(239, 68, 68, 0.12); border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #ef4444; line-height: 1.45;">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                            <span>No es necesario agregar <strong>AdExposed</strong> o <strong>Control</strong> como audiencia, ya que la plataforma las genera automáticamente por defecto.</span>
+                                            <span>{!! __('No es necesario agregar <strong>AdExposed</strong> o <strong>Control</strong> como audiencia, ya que la plataforma las genera automáticamente por defecto.') !!}</span>
                                         </div>
                                     </div>
 
                                     <div class="form-group" style="border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label for="bl-question-count">¿Cuántas preguntas tendrá el Brandlift? <span class="required">*</span></label>
+                                        <label for="bl-question-count">{{ __('¿Cuántas preguntas tendrá el Brandlift?') }} <span class="required">*</span></label>
                                         <select id="bl-question-count" class="form-select">
                                             @foreach(range(1, 4) as $n)
-                                            <option value="{{ $n }}" {{ $qCount === $n ? 'selected' : '' }}>{{ $n }} {{ $n === 1 ? 'pregunta' : 'preguntas' }}</option>
+                                            <option value="{{ $n }}" {{ $qCount === $n ? 'selected' : '' }}>{{ trans_choice(':count pregunta|:count preguntas', $n) }}</option>
                                             @endforeach
                                         </select>
                                         <div id="q-count-warning" style="display:none; margin-top:12px; padding:12px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); border-radius:6px; color:#b91c1c; font-size:13px; font-weight:600; gap:8px; align-items:flex-start;">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                                            Seleccionar más de 2 preguntas puede generar poca recordación y uso del creativo.
+                                            {{ __('Seleccionar más de 2 preguntas puede generar poca recordación y uso del creativo.') }}
                                         </div>
                                     </div>
 
@@ -271,7 +271,7 @@
                                 <div class="step-nav">
                                     <button type="button" class="btn-next" id="btn-next-1" disabled>
                                         <span class="ripple"></span>
-                                        <span id="btn-next-1-text">Siguiente</span>
+                                        <span id="btn-next-1-text">{{ __('Siguiente') }}</span>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                                     </button>
                                 </div>
@@ -282,34 +282,34 @@
                                 <div class="question-block">
                                     <!-- Aviso Ortografía (Gris Neón) -->
                                     <div class="spelling-notice">
-                                        <span>Revisa y valida la ortografía, signos de puntuación e idioma antes de subir la campaña.</span>
+                                        <span>{{ __('Revisa y valida la ortografía, signos de puntuación e idioma antes de subir la campaña.') }}</span>
                                     </div>
 
                                     <div id="questions-grid" class="questions-grid" style="display: grid; gap: 24px; grid-template-columns: 1fr;">
 
                                         @foreach([
-                                            1 => 'Ej: ¿Recordás haber visto un anuncio de cápsulas La Virginia en el último tiempo?',
-                                            2 => 'Ej: ¿Cuál de las siguientes marcas de café conocés?',
-                                            3 => 'Ej: ¿Qué tan probable es que recomiendes nuestra marca?',
-                                            4 => 'Ej: ¿Dónde viste nuestro último anuncio?',
+                                            1 => __('Ej: ¿Recordás haber visto un anuncio de cápsulas La Virginia en el último tiempo?'),
+                                            2 => __('Ej: ¿Cuál de las siguientes marcas de café conocés?'),
+                                            3 => __('Ej: ¿Qué tan probable es que recomiendes nuestra marca?'),
+                                            4 => __('Ej: ¿Dónde viste nuestro último anuncio?'),
                                         ] as $n => $placeholder)
                                         <div class="q-col" id="q-col-{{ $n }}" @if($n > 1) style="display:none;" @endif>
-                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Pregunta {{ $n }}</div>
+                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">{{ __('Pregunta :n', ['n' => $n]) }}</div>
                                             <div class="form-group">
-                                                <label for="bl-question-{{ $n }}">Texto de la pregunta <span class="required">*</span></label>
+                                                <label for="bl-question-{{ $n }}">{{ __('Texto de la pregunta') }} <span class="required">*</span></label>
                                                 <textarea id="bl-question-{{ $n }}" class="form-textarea" placeholder="{{ $placeholder }}" rows="2" required>{{ $editStudy?->questions?->firstWhere('question_number', $n)?->question_text ?? '' }}</textarea>
                                                 <div id="q-duplicate-warning-{{ $n }}" class="q-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span>Las preguntas no pueden ser iguales.</span>
+                                                    <span>{{ __('Las preguntas no pueden ser iguales.') }}</span>
                                                 </div>
                                             </div>
                                             <div class="form-group" style="margin-bottom: 0;">
-                                                <label>Opciones de respuesta <span class="required">*</span></label>
+                                                <label>{{ __('Opciones de respuesta') }} <span class="required">*</span></label>
                                                 <div id="answers-container-{{ $n }}" class="answers-container"></div>
                                                 <div style="margin-top: 10px;">
                                                     <button type="button" class="btn-add-answer" data-question="{{ $n }}" id="btn-add-answer-{{ $n }}">
                                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                                                        Agregar respuesta
+                                                        {{ __('Agregar respuesta') }}
                                                     </button>
                                                 </div>
                                                 <div id="answers-warning-{{ $n }}" class="answers-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
@@ -323,24 +323,24 @@
 
                                     <!-- Color Selector placed below questions -->
                                     <div id="theme-selector-container" class="form-group disabled" style="margin-top: 24px; padding-top: 20px; border-top: 1px dashed rgba(176, 244, 103, 0.2); transition: all 0.3s ease;">
-                                        <label>Color del brandlift <span class="required">*</span></label>
+                                        <label>{{ __('Color del brandlift') }} <span class="required">*</span></label>
                                         <div style="display:flex; gap:4px; align-items:center; background:var(--bg-input); padding:4px; border-radius:20px; border:1px solid rgba(0,0,0,0.05); width: fit-content;">
-                                            <button type="button" id="theme-dark" style="border:none; padding:6px 16px; border-radius:16px; font-size:13px; cursor:pointer; background:var(--wpp-navy); color:white; font-weight:600; transition:all 0.2s;">Oscuro</button>
-                                            <button type="button" id="theme-light" style="border:none; padding:6px 16px; border-radius:16px; font-size:13px; cursor:pointer; background:transparent; color:var(--text-secondary); font-weight:600; transition:all 0.2s;">Claro</button>
+                                            <button type="button" id="theme-dark" style="border:none; padding:6px 16px; border-radius:16px; font-size:13px; cursor:pointer; background:var(--wpp-navy); color:white; font-weight:600; transition:all 0.2s;">{{ __('Oscuro') }}</button>
+                                            <button type="button" id="theme-light" style="border:none; padding:6px 16px; border-radius:16px; font-size:13px; cursor:pointer; background:transparent; color:var(--text-secondary); font-weight:600; transition:all 0.2s;">{{ __('Claro') }}</button>
                                         </div>
-                                        <span id="theme-disabled-hint" style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 6px;">Completa las preguntas y respuestas para elegir el color</span>
+                                        <span id="theme-disabled-hint" style="font-size: 11.5px; color: var(--text-muted); display: block; margin-top: 6px;">{{ __('Completa las preguntas y respuestas para elegir el color') }}</span>
                                     </div>
                                 </div>
 
                                 <div class="step-nav">
                                     <button type="button" class="btn-back" id="btn-back-2">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                                        Atrás
+                                        {{ __('Atrás') }}
                                     </button>
                                     <button type="button" class="btn-next" id="btn-create" style="flex:2;" disabled>
                                         <span class="ripple"></span>
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                                        <span id="btn-create-text">Crear & Cargar</span>
+                                        <span id="btn-create-text">{{ __('Crear & Cargar') }}</span>
                                     </button>
                                 </div>
 
@@ -359,10 +359,10 @@
                 <div class="card" id="summary-widget" style="margin-bottom: 18px; padding: 20px 22px;">
                     <div class="card-header" style="border-bottom: 1px solid rgba(0,0,80,0.06); padding-bottom: 10px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;">
                         <div>
-                            <h2 style="font-size: 15px; font-weight: 700; color: var(--wpp-navy); margin: 0; line-height: 1.2;">Resumen</h2>
+                            <h2 style="font-size: 15px; font-weight: 700; color: var(--wpp-navy); margin: 0; line-height: 1.2;">{{ __('Resumen') }}</h2>
                         </div>
                         <span id="summary-stepper-badge" style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; background: rgba(0,0,80,0.05); color: var(--wpp-navy); letter-spacing: 0.3px;">
-                            Paso 1 de 2
+                            {{ __('Paso :current de :total', ['current' => 1, 'total' => 2]) }}
                         </span>
                     </div>
                     <div id="summary-widget-content">
@@ -372,22 +372,22 @@
 
                 <div class="card" style="margin-bottom: 24px;">
                     <div class="card-header">
-                        <h2>Vista previa <small>Previsualización de los creativos</small></h2>
+                        <h2>{{ __('Vista previa') }} <small>{{ __('Previsualización de los creativos') }}</small></h2>
                     </div>
 
                     <div class="preview-tabs" id="preview-tabs" style="display:none;">
-                        <button type="button" class="preview-tab active" data-preview="1">Vista previa interactiva</button>
+                        <button type="button" class="preview-tab active" data-preview="1">{{ __('Vista previa interactiva') }}</button>
                     </div>
 
                     <div id="preview-frame" class="preview-frame">
                         <div id="preview-placeholder" class="preview-placeholder">
                             <div class="icon"><span translate="no" class="material-symbols-outlined notranslate" style="font-size: 48px; color: var(--text-muted);">palette</span></div>
-                            <p>Digita las preguntas y respuestas<br>para ver la preview en tiempo real</p>
+                            <p>{!! __('Digita las preguntas y respuestas<br>para ver la preview en tiempo real') !!}</p>
                         </div>
                         <div style="text-align: center; margin-bottom: 10px;">
-                            <button type="button" class="btn btn-secondary btn-restart-preview" onclick="const f=document.querySelector('#preview-content-1 iframe'); if(f){const src=f.srcdoc; f.srcdoc=''; setTimeout(()=>f.srcdoc=src,10);} window.currentPreviewStep=0; document.getElementById('preview-nav-text').innerText='Pág 1';" style="display: none; font-size: 12px; padding: 6px 12px; align-items: center; gap: 6px; cursor: pointer; background: transparent; border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-secondary); margin: 0 auto;">
+                            <button type="button" class="btn btn-secondary btn-restart-preview" onclick="const f=document.querySelector('#preview-content-1 iframe'); if(f){const src=f.srcdoc; f.srcdoc=''; setTimeout(()=>f.srcdoc=src,10);} window.currentPreviewStep=0; document.getElementById('preview-nav-text').innerText=@js(__('Pág :n', ['n' => 1]));" style="display: none; font-size: 12px; padding: 6px 12px; align-items: center; gap: 6px; cursor: pointer; background: transparent; border: 1px solid var(--border-color); border-radius: var(--radius-sm); color: var(--text-secondary); margin: 0 auto;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                Reiniciar
+                                {{ __('Reiniciar') }}
                             </button>
                         </div>
                         <div id="preview-content-1" class="preview-content"></div>
@@ -395,7 +395,7 @@
                             <button type="button" onclick="navigatePreview(-1)" style="border:1px solid var(--border-color); background:transparent; cursor:pointer; width:32px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); transition:all 0.2s;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
                             </button>
-                            <span id="preview-nav-text" style="font-size: 13px; font-weight: 600; color: var(--text-secondary); min-width: 60px; text-align: center;">Pág 1</span>
+                            <span id="preview-nav-text" style="font-size: 13px; font-weight: 600; color: var(--text-secondary); min-width: 60px; text-align: center;">{{ __('Pág :n', ['n' => 1]) }}</span>
                             <button type="button" onclick="navigatePreview(1)" style="border:1px solid var(--border-color); background:transparent; cursor:pointer; width:32px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; color:var(--text-secondary); transition:all 0.2s;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
                             </button>
@@ -419,10 +419,10 @@
                     <div class="ai-core-glow"></div>
                 </div>
                 <div class="ai-header-content">
-                    <h3 class="ai-header-title">Creando y desplegando brandlift</h3>
+                    <h3 class="ai-header-title">{{ __('Creando y desplegando brandlift') }}</h3>
                     <p class="ai-header-subtitle">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: #eab308; flex-shrink: 0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        Por favor no cierres ni recargues esta ventana para completar el proceso.
+                        {{ __('Por favor no cierres ni recargues esta ventana para completar el proceso.') }}
                     </p>
                 </div>
             </div>
@@ -430,7 +430,7 @@
             <!-- Progress Bar -->
             <div class="ai-progress-container">
                 <div class="ai-progress-meta">
-                    <span>Progreso del proceso</span>
+                    <span>{{ __('Progreso del proceso') }}</span>
                     <span id="ai-stepper-percent">0%</span>
                 </div>
                 <div class="ai-progress-track">
@@ -441,10 +441,10 @@
             <!-- Stepper Steps -->
             <div class="ai-stepper-list">
                 @foreach([
-                    1 => ['Creación en plataforma', 'Configuración y guardado en Google Sheets'],
-                    2 => ['Creativos & Backup', 'Compilación HTML5 y captura de imagen de seguridad'],
-                    3 => ['Despliegue en CM360', 'Campaña, Placements, Creativos y Anuncios'],
-                    4 => ['Tags', 'Generación de tags y exportación de excel'],
+                    1 => [__('Creación en plataforma'), __('Configuración y guardado en Google Sheets')],
+                    2 => [__('Creativos & Backup'), __('Compilación HTML5 y captura de imagen de seguridad')],
+                    3 => [__('Despliegue en CM360'), __('Campaña, Placements, Creativos y Anuncios')],
+                    4 => [__('Tags'), __('Generación de tags y exportación de excel')],
                 ] as $n => [$stepTitle, $stepDescription])
                 <div class="ai-step-row pending" id="ai-step-{{ $n }}">
                     <div class="ai-step-icon"><span>{{ $n }}</span></div>
@@ -452,7 +452,7 @@
                         <div class="ai-step-title">{{ $n }}. {{ $stepTitle }}</div>
                         <div class="ai-step-desc">{{ $stepDescription }}</div>
                     </div>
-                    <span class="ai-step-status-badge pending">Pendiente</span>
+                    <span class="ai-step-status-badge pending">{{ __('Pendiente') }}</span>
                 </div>
                 @endforeach
             </div>
@@ -460,18 +460,18 @@
             <!-- Action Button on Finish (hidden while running) -->
             <div id="ai-modal-footer-actions" style="display: none; margin-top: 18px; gap: 10px; flex-direction: column; align-items: stretch; flex-wrap: wrap;">
                 <!-- Download tags button -->
-                <button type="button" id="ai-modal-download-tags-btn" onclick="downloadExcelTags(window.cm360TagsData, $('#bl-market-step1').value, $('#bl-client-step1').value, $('#bl-campaign-name-step1').value); showToast('Descargando Excel de tags...');" style="background: var(--wpp-navy); color: var(--wpp-lime); border: none; padding: 11px 20px; border-radius: 12px; font-family: 'WPP', sans-serif !important; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; width: 100%;">
+                <button type="button" id="ai-modal-download-tags-btn" onclick="downloadExcelTags(window.cm360TagsData, $('#bl-market-step1').value, $('#bl-client-step1').value, $('#bl-campaign-name-step1').value); showToast(@js(__('Descargando Excel de tags...')));" style="background: var(--wpp-navy); color: var(--wpp-lime); border: none; padding: 11px 20px; border-radius: 12px; font-family: 'WPP', sans-serif !important; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; width: 100%;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px; font-style: normal;">download</span>
-                    Descargar tags Excel
+                    {{ __('Descargar tags Excel') }}
                 </button>
                 <!-- Send email button -->
                 <button type="button" id="ai-modal-send-tags-btn" onclick="openFormSendTagsModal()" style="background: rgba(176, 244, 103, 0.15); color: var(--wpp-navy); border: 1px solid var(--wpp-lime); padding: 11px 20px; border-radius: 12px; font-family: 'WPP', sans-serif !important; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; width: 100%;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px; font-style: normal;">send</span>
-                    Enviar tags por correo
+                    {{ __('Enviar tags por correo') }}
                 </button>
                 <!-- Close as plain link -->
                 <a href="{{ route('dashboard') }}" id="ai-modal-close-btn" style="display: block; text-align: center; padding: 8px; color: var(--text-muted); font-family: 'WPP', sans-serif !important; font-size: 13px; font-weight: 600; text-decoration: none; transition: color 0.2s;">
-                    Finalizar e ir al dashboard →
+                    {{ __('Finalizar e ir al dashboard') }} →
                 </a>
             </div>
         </div>
@@ -483,7 +483,7 @@
             <div style="padding: 18px 24px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
                 <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--wpp-navy); display: flex; align-items: center; gap: 8px;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 20px; color: var(--wpp-navy);">send</span>
-                    Enviar tags por correo
+                    {{ __('Enviar tags por correo') }}
                 </h3>
                 <button type="button" onclick="closeFormSendTagsModal()" style="background: none; border: none; cursor: pointer; color: #64748b; display: flex; align-items: center;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -493,7 +493,7 @@
                 <!-- View 1: Form View -->
                 <div id="form-send-tags-form-view">
                     <div style="margin-bottom: 16px;">
-                        <label style="font-size: 11px; font-weight: 700; color: var(--text-muted);">Campaña</label>
+                        <label style="font-size: 11px; font-weight: 700; color: var(--text-muted);">{{ __('Campaña') }}</label>
                         <div id="send-tags-campaign-title" style="font-size: 14px; font-weight: 700; color: var(--text-primary); margin-top: 4px; word-break: break-all;"></div>
                     </div>
 
@@ -502,36 +502,32 @@
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 24px; color: #16a34a; flex-shrink: 0;">description</span>
                             <div style="font-size: 12.5px;">
-                                <strong style="color: #166534; display: block; font-size: 13px;">Hoja de respuestas (Google Sheets)</strong>
-                                <span style="color: #15803d; line-height: 1.4; display: block;" id="form-send-tags-sheet-desc">El enlace directo a la hoja se enviará automáticamente en el correo.</span>
+                                <strong style="color: #166534; display: block; font-size: 13px;">{{ __('Hoja de respuestas (Google Sheets)') }}</strong>
+                                <span style="color: #15803d; line-height: 1.4; display: block;" id="form-send-tags-sheet-desc">{{ __('El enlace directo a la hoja se enviará automáticamente en el correo.') }}</span>
                             </div>
                         </div>
-                        <a id="form-send-tags-sheet-link" href="#" target="_blank" style="color: #16a34a; font-weight: 700; font-size: 12px; white-space: nowrap; text-decoration: none; padding: 4px 10px; background: rgba(34, 197, 94, 0.14); border-radius: 4px;">Abrir hoja &rarr;</a>
+                        <a id="form-send-tags-sheet-link" href="#" target="_blank" style="color: #16a34a; font-weight: 700; font-size: 12px; white-space: nowrap; text-decoration: none; padding: 4px 10px; background: rgba(34, 197, 94, 0.14); border-radius: 4px;">{{ __('Abrir hoja') }} &rarr;</a>
                     </div>
 
                     <div style="margin-bottom: 16px;">
                         <label for="send-tags-emails" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-                            Destinatarios (uno o varios correos separados por comas o enter) <span style="color: #ef4444;">*</span>
+                            {{ __('Destinatarios (uno o varios correos separados por comas o enter)') }} <span style="color: #ef4444;">*</span>
                         </label>
                         <textarea id="send-tags-emails" class="form-input" rows="3" placeholder="ejemplo1@wppmedia.com, traffic@cliente.com" style="width: 100%; border-radius: var(--radius-sm); font-size: 13px; padding: 10px; resize: vertical; box-sizing: border-box;"></textarea>
                     </div>
 
                     <div style="margin-bottom: 16px;">
                         <label for="send-tags-message" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
-                            Mensaje personalizado de indicaciones y recomendaciones
+                            {{ __('Mensaje personalizado de indicaciones y recomendaciones') }}
                         </label>
-                        <textarea id="send-tags-message" class="form-input" rows="4" style="width: 100%; border-radius: var(--radius-sm); font-size: 13px; padding: 10px; resize: vertical; box-sizing: border-box;">Estimado equipo,
-
-Adjuntamos el archivo Excel con los tags de tráfico y especificaciones técnicas para la implementación de la campaña BrandLift, junto con el enlace a la hoja de Google Sheets donde se recibirán las respuestas.
-
-Por favor verificar la correcta implementación antes del inicio de la pauta.</textarea>
+                        <textarea id="send-tags-message" class="form-input" rows="4" style="width: 100%; border-radius: var(--radius-sm); font-size: 13px; padding: 10px; resize: vertical; box-sizing: border-box;">{{ __("Estimado equipo,\n\nAdjuntamos el archivo Excel con los tags de tráfico y especificaciones técnicas para la implementación de la campaña BrandLift, junto con el enlace a la hoja de Google Sheets donde se recibirán las respuestas.\n\nPor favor verificar la correcta implementación antes del inicio de la pauta.") }}</textarea>
                     </div>
 
                     <div style="background: #f1f5f9; border: 1px dashed #cbd5e1; border-radius: var(--radius-sm); padding: 12px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 24px; color: #16a34a;">table_chart</span>
                         <div style="font-size: 12px;">
-                            <strong style="color: var(--text-primary);">Archivo adjunto automático:</strong>
-                            <div style="color: var(--text-muted);" id="send-tags-attachment-name">Tags_BrandLift.xls (Formato Excel)</div>
+                            <strong style="color: var(--text-primary);">{{ __('Archivo adjunto automático:') }}</strong>
+                            <div style="color: var(--text-muted);" id="send-tags-attachment-name">Tags_BrandLift.xls ({{ __('Formato Excel') }})</div>
                         </div>
                     </div>
 
@@ -542,10 +538,10 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                     </div>
 
                     <div style="display: flex; justify-content: flex-end; gap: 10px;">
-                        <button type="button" id="btn-cancel-send-tags-form" onclick="closeFormSendTagsModal()" style="padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600;">Cancelar</button>
+                        <button type="button" id="btn-cancel-send-tags-form" onclick="closeFormSendTagsModal()" style="padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); background: transparent; cursor: pointer; font-size: 13px; font-weight: 600;">{{ __('Cancelar') }}</button>
                         <button type="button" id="btn-submit-send-tags-form" onclick="submitFormSendTags()" style="padding: 10px 20px; border-radius: var(--radius-sm); border: none; background: var(--wpp-navy); color: var(--wpp-lime); cursor: pointer; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s ease;">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span>
-                            <span>Enviar tags</span>
+                            <span>{{ __('Enviar tags') }}</span>
                         </button>
                     </div>
                 </div>
@@ -555,15 +551,15 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                     <div style="width: 56px; height: 56px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 32px;">check_circle</span>
                     </div>
-                    <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px 0;">¡Tags y enlace enviados exitosamente!</h3>
+                    <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0 0 8px 0;">{{ __('¡Tags y enlace enviados exitosamente!') }}</h3>
                     <p style="font-size: 13.5px; color: var(--text-secondary); margin: 0 0 16px 0; line-height: 1.5;">
-                        Se ha enviado el correo con los tags en Excel y el enlace a la hoja de Google Sheets a los siguientes destinatarios:
+                        {{ __('Se ha enviado el correo con los tags en Excel y el enlace a la hoja de Google Sheets a los siguientes destinatarios:') }}
                     </p>
                     <div id="form-send-tags-success-recipients" style="background: var(--bg-secondary); border: 1px solid var(--border-input); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 24px; font-size: 12.5px; color: var(--text-primary); text-align: left; max-height: 120px; overflow-y: auto;">
                     </div>
                     <div style="display: flex; justify-content: center;">
                         <button type="button" onclick="closeFormSendTagsModal()" style="padding: 10px 28px; border-radius: var(--radius-sm); border: none; background: var(--wpp-navy); color: #ffffff; cursor: pointer; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
-                            <span>Cerrar modal</span>
+                            <span>{{ __('Cerrar modal') }}</span>
                         </button>
                     </div>
                 </div>
