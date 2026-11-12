@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Mail\MagicLinkEmail;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -98,11 +100,24 @@ class AuthController extends Controller
         ]);
     }
 
+    public function switchLocale(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'locale' => ['required', Rule::in(array_keys(config('app.available_locales')))],
+        ]);
+
+        $request->user()?->update(['locale' => $validated['locale']]);
+        $request->session()->put('locale', $validated['locale']);
+
+        return response()->json(['success' => true, 'locale' => $validated['locale']]);
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        $request->session()->put('locale', app()->getLocale());
 
         return redirect('/login');
     }

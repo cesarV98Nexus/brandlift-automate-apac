@@ -21,6 +21,9 @@
         <!-- Right Form Section -->
         <div class="login-side">
             <div class="form-container">
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 16px;">
+                    <x-locale-switcher />
+                </div>
                 <div class="form-header">
                     <h2>¡Bienvenido!</h2>
                     <p>Ingresa tu correo corporativo</p>

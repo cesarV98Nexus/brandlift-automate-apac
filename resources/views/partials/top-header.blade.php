@@ -2,6 +2,7 @@
 <header class="top-header">
     <h1 class="top-header-title">{{ $title ?? 'BrandLift Automate' }}</h1>
     <div class="top-header-profile">
+        <x-locale-switcher />
         <div class="top-header-user">
             <div class="top-header-user-info" title="{{ Auth::user()->email ?? '' }}">
                 <div class="top-header-user-name">{{ Auth::user()->name ?? 'Usuario' }}</div>

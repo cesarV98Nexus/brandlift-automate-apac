@@ -27,6 +27,9 @@ Route::get('/login/token/{token}', [AuthController::class, 'loginWithToken'])->n
 Route::get('/magic-login/{user}', [AuthController::class, 'loginWithMagicLink'])->name('magic.login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Público para que el login también pueda cambiar idioma
+Route::post('/user/switch-locale', [AuthController::class, 'switchLocale'])->name('user.switch-locale');
+
 // Rutas Públicas de API
 // API: Receive answers from creatives (Bypasses CSRF because it's called from an external iframe)
 Route::post('/api/brandlift/submit', [SurveyResponseController::class, 'submitResponse'])
