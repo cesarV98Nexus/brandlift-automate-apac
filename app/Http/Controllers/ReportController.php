@@ -150,16 +150,9 @@ class ReportController extends Controller
         ];
 
         // Available markets list for filter dropdown
-        $availableMarkets = [
-            'PE' => 'Perú (PE)',
-            'PRI' => 'Puerto Rico (PRI)',
-            'ARG' => 'Argentina (ARG)',
-            'MIA' => 'Miami (MIA)',
-            'MEX' => 'México (MEX)',
-            'CHL' => 'Chile (CHL)',
-            'COL' => 'Colombia (COL)',
-            'ECU' => 'Ecuador (ECU)',
-        ];
+        $availableMarkets = collect(config('brandlift.markets'))
+            ->map(fn (array $market, string $code): string => "{$market['name']} ({$code})")
+            ->all();
 
         if ($user && ! $user->isAdmin()) {
             $assigned = $user->assigned_markets;

@@ -5,21 +5,12 @@
         <div class="top-header-user">
             <div class="top-header-user-info" title="{{ Auth::user()->email ?? '' }}">
                 <div class="top-header-user-name">{{ Auth::user()->name ?? 'Usuario' }}</div>
-                
+
                 @php
                     $assignedMarkets = Auth::user()?->assigned_markets ?? [];
                     $marketCount = count($assignedMarkets);
                     $activeMarket = session('active_market');
-                    $allMarkets = [
-                        'PE' => ['name' => 'Perú', 'flag' => '🇵🇪'],
-                        'PRI' => ['name' => 'Puerto Rico', 'flag' => '🇵🇷'],
-                        'ARG' => ['name' => 'Argentina', 'flag' => '🇦🇷'],
-                        'MIA' => ['name' => 'Miami', 'flag' => '🇺🇸'],
-                        'MEX' => ['name' => 'México', 'flag' => '🇲🇽'],
-                        'CHL' => ['name' => 'Chile', 'flag' => '🇨🇱'],
-                        'COL' => ['name' => 'Colombia', 'flag' => '🇨🇴'],
-                        'ECU' => ['name' => 'Ecuador', 'flag' => '🇪🇨'],
-                    ];
+                    $allMarkets = config('brandlift.markets');
                 @endphp
 
                 @if(Auth::user()?->hasGlobalAccess())

@@ -55,16 +55,9 @@
                 @php
                     $dashUser = auth()->user();
                     $assignedMarkets = $dashUser?->assigned_markets ?? [];
-                    $allMarketDefs = [
-                        'PE' => 'Perú (PE)',
-                        'PRI' => 'Puerto Rico (PRI)',
-                        'ARG' => 'Argentina (ARG)',
-                        'MIA' => 'Miami (MIA)',
-                        'MEX' => 'México (MEX)',
-                        'CHL' => 'Chile (CHL)',
-                        'COL' => 'Colombia (COL)',
-                        'ECU' => 'Ecuador (ECU)',
-                    ];
+                    $allMarketDefs = collect(config('brandlift.markets'))
+                        ->map(fn ($market, $code) => "{$market['name']} ({$code})")
+                        ->all();
                     $showMarketFilter = !$dashUser || $dashUser->hasGlobalAccess() || count($assignedMarkets) > 1;
                     if ($dashUser && !$dashUser->hasGlobalAccess() && !empty($assignedMarkets)) {
                         $filterMarketOptions = array_intersect_key($allMarketDefs, array_flip($assignedMarkets));
@@ -310,11 +303,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
     const $$ = (s) => document.querySelectorAll(s);
 
     const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-    const MARKET_NAMES = {
-        'PE': 'Perú', 'PRI': 'Puerto Rico', 'ARG': 'Argentina',
-        'MIA': 'Miami', 'MEX': 'México', 'CHL': 'Chile',
-        'COL': 'Colombia', 'ECU': 'Ecuador'
-    };
+    const MARKET_NAMES = @js(array_map(fn ($market) => $market['name'], config('brandlift.markets')));
     const STATUS_LABELS = { 'created': 'Creado', 'pushed': 'Subido', 'cm360_pushed': 'Subido', 'active': 'Activo', 'inactive': 'Desactivado', 'error': 'Error' };
 
     let currentPage = 1;

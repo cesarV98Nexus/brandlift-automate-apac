@@ -44,28 +44,7 @@
 
                     <div class="form-group" id="market-group" style="{{ old('role') === 'local' ? 'display: block;' : 'display: none;' }} margin-bottom: 20px;">
                         <label style="margin-bottom: 10px;">Mercados asociados <span style="font-weight: normal; color: var(--text-muted);">(puedes seleccionar uno o varios)</span></label>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px;">
-                            @php
-                                $allMarkets = [
-                                    'PE' => ['name' => 'Perú', 'flag' => '🇵🇪'],
-                                    'PRI' => ['name' => 'Puerto Rico', 'flag' => '🇵🇷'],
-                                    'ARG' => ['name' => 'Argentina', 'flag' => '🇦🇷'],
-                                    'MIA' => ['name' => 'Miami', 'flag' => '🇺🇸'],
-                                    'MEX' => ['name' => 'México', 'flag' => '🇲🇽'],
-                                    'CHL' => ['name' => 'Chile', 'flag' => '🇨🇱'],
-                                    'COL' => ['name' => 'Colombia', 'flag' => '🇨🇴'],
-                                    'ECU' => ['name' => 'Ecuador', 'flag' => '🇪🇨'],
-                                ];
-                                $oldMarkets = (array) old('markets', []);
-                            @endphp
-                            @foreach($allMarkets as $code => $info)
-                            <label style="display: flex; align-items: center; gap: 8px; background: var(--bg-secondary); border: 1px solid var(--border-input); padding: 10px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text-primary); margin: 0;">
-                                <input type="checkbox" name="markets[]" value="{{ $code }}" {{ in_array($code, $oldMarkets) ? 'checked' : '' }} style="width: auto; margin: 0;">
-                                <span class="top-header-user-flag">{!! \App\Models\User::flagSvgForMarket($code) !!}</span>
-                                <span>{{ $code }}</span>
-                            </label>
-                            @endforeach
-                        </div>
+                        <x-market-checkboxes :selected="(array) old('markets', [])" />
                     </div>
 
                     <div class="form-group" style="margin-bottom: 24px;">

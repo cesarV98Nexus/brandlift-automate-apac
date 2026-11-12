@@ -77,16 +77,7 @@
                                         if (is_string($dpsTags)) { $dpsTags = json_decode($dpsTags, true) ?? []; }
                                         $hasDps = fn($val) => in_array(strtolower($val), array_map('strtolower', (array)$dpsTags));
                                         $qCount = (int)($editStudy->question_count ?? 1);
-                                        $allMarketDefs = [
-                                            'PE' => ['name' => 'Perú (PE)', 'country' => 'Peru'],
-                                            'PRI' => ['name' => 'Puerto Rico (PRI)', 'country' => 'Puerto Rico'],
-                                            'ARG' => ['name' => 'Argentina (ARG)', 'country' => 'Argentina'],
-                                            'MIA' => ['name' => 'Miami (MIA)', 'country' => 'Miami'],
-                                            'MEX' => ['name' => 'México (MEX)', 'country' => 'Mexico'],
-                                            'CHL' => ['name' => 'Chile (CHL)', 'country' => 'Chile'],
-                                            'COL' => ['name' => 'Colombia (COL)', 'country' => 'Colombia'],
-                                            'ECU' => ['name' => 'Ecuador (ECU)', 'country' => 'Ecuador'],
-                                        ];
+                                        $allMarketDefs = config('brandlift.markets');
                                         if (!empty($assignedMarkets) && !$user->hasGlobalAccess()) {
                                             $marketOptions = array_intersect_key($allMarketDefs, array_flip($assignedMarkets));
                                         } else {
@@ -99,7 +90,7 @@
                                             <option value="" data-country="">Selecciona un mercado...</option>
                                             @foreach($marketOptions as $code => $mDef)
                                                 <option value="{{ $code }}" data-country="{{ $mDef['country'] }}" {{ $selectedMarket === $code ? 'selected' : '' }}>
-                                                    {{ $mDef['name'] }}
+                                                    {{ $mDef['name'] }} ({{ $code }})
                                                 </option>
                                             @endforeach
                                         </select>
@@ -210,42 +201,17 @@
                                             <span>Esto es para el click del audit de cada plataforma. En caso de TTD, Sonata, Amazon, una vez pase el audit, se debe quitar el hotspot de click.</span>
                                         </div>
                                         <div class="dps-toggles-grid tag-type-options">
+                                            @foreach(['DV360' => 'DV360', 'TTD' => 'TTD - The Trade Desk', 'Sonata' => 'Sonata', 'Amazon' => 'Amazon'] as $dsp => $dspLabel)
                                             <label class="dps-toggle-card">
                                                 <span class="toggle-switch">
-                                                    <input type="checkbox" id="dps-dv360" value="DV360" class="dps-checkbox" {{ $hasDps('DV360') ? 'checked' : '' }}>
+                                                    <input type="checkbox" id="dps-{{ strtolower($dsp) }}" value="{{ $dsp }}" class="dps-checkbox" {{ $hasDps($dsp) ? 'checked' : '' }}>
                                                     <span class="toggle-track">
                                                         <span class="toggle-thumb"></span>
                                                     </span>
                                                 </span>
-                                                <span class="dps-toggle-label">DV360</span>
+                                                <span class="dps-toggle-label">{{ $dspLabel }}</span>
                                             </label>
-                                            <label class="dps-toggle-card">
-                                                <span class="toggle-switch">
-                                                    <input type="checkbox" id="dps-ttd" value="TTD" class="dps-checkbox" {{ $hasDps('TTD') ? 'checked' : '' }}>
-                                                    <span class="toggle-track">
-                                                        <span class="toggle-thumb"></span>
-                                                    </span>
-                                                </span>
-                                                <span class="dps-toggle-label">TTD - The Trade Desk</span>
-                                            </label>
-                                            <label class="dps-toggle-card">
-                                                <span class="toggle-switch">
-                                                    <input type="checkbox" id="dps-sonata" value="Sonata" class="dps-checkbox" {{ $hasDps('Sonata') ? 'checked' : '' }}>
-                                                    <span class="toggle-track">
-                                                        <span class="toggle-thumb"></span>
-                                                    </span>
-                                                </span>
-                                                <span class="dps-toggle-label">Sonata</span>
-                                            </label>
-                                            <label class="dps-toggle-card">
-                                                <span class="toggle-switch">
-                                                    <input type="checkbox" id="dps-amazon" value="Amazon" class="dps-checkbox" {{ $hasDps('Amazon') ? 'checked' : '' }}>
-                                                    <span class="toggle-track">
-                                                        <span class="toggle-thumb"></span>
-                                                    </span>
-                                                </span>
-                                                <span class="dps-toggle-label">Amazon</span>
-                                            </label>
+                                            @endforeach
                                         </div>
                                     </div>
 
@@ -286,10 +252,9 @@
                                     <div class="form-group" style="border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
                                         <label for="bl-question-count">¿Cuántas preguntas tendrá el Brandlift? <span class="required">*</span></label>
                                         <select id="bl-question-count" class="form-select">
-                                            <option value="1" {{ $qCount === 1 ? 'selected' : '' }}>1 pregunta</option>
-                                            <option value="2" {{ $qCount === 2 ? 'selected' : '' }}>2 preguntas</option>
-                                            <option value="3" {{ $qCount === 3 ? 'selected' : '' }}>3 preguntas</option>
-                                            <option value="4" {{ $qCount === 4 ? 'selected' : '' }}>4 preguntas</option>
+                                            @foreach(range(1, 4) as $n)
+                                            <option value="{{ $n }}" {{ $qCount === $n ? 'selected' : '' }}>{{ $n }} {{ $n === 1 ? 'pregunta' : 'preguntas' }}</option>
+                                            @endforeach
                                         </select>
                                         <div id="q-count-warning" style="display:none; margin-top:12px; padding:12px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); border-radius:6px; color:#b91c1c; font-size:13px; font-weight:600; gap:8px; align-items:flex-start;">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0; margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -311,13 +276,6 @@
                             <!-- ===== STEP 2: Preguntas ===== -->
                             <div class="wizard-step" id="step-2">
                                 <div class="question-block">
-                                    @php
-                                        $q1 = $editStudy?->questions?->firstWhere('question_number', 1);
-                                        $q2 = $editStudy?->questions?->firstWhere('question_number', 2);
-                                        $q3 = $editStudy?->questions?->firstWhere('question_number', 3);
-                                        $q4 = $editStudy?->questions?->firstWhere('question_number', 4);
-                                    @endphp
-
                                     <!-- Aviso Ortografía (Gris Neón) -->
                                     <div class="spelling-notice">
                                         <span>Revisa y valida la ortografía, signos de puntuación e idioma antes de subir la campaña.</span>
@@ -325,113 +283,38 @@
 
                                     <div id="questions-grid" class="questions-grid" style="display: grid; gap: 24px; grid-template-columns: 1fr;">
 
-                                        <!-- Pregunta 1 -->
-                                        <div class="q-col" id="q-col-1">
-                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Pregunta 1</div>
+                                        @foreach([
+                                            1 => 'Ej: ¿Recordás haber visto un anuncio de cápsulas La Virginia en el último tiempo?',
+                                            2 => 'Ej: ¿Cuál de las siguientes marcas de café conocés?',
+                                            3 => 'Ej: ¿Qué tan probable es que recomiendes nuestra marca?',
+                                            4 => 'Ej: ¿Dónde viste nuestro último anuncio?',
+                                        ] as $n => $placeholder)
+                                        <div class="q-col" id="q-col-{{ $n }}" @if($n > 1) style="display:none;" @endif>
+                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Pregunta {{ $n }}</div>
                                             <div class="form-group">
-                                                <label for="bl-question-1">Texto de la pregunta <span class="required">*</span></label>
-                                                <textarea id="bl-question-1" class="form-textarea" placeholder="Ej: ¿Recordás haber visto un anuncio de cápsulas La Virginia en el último tiempo?" rows="2" required>{{ $q1?->question_text ?? '' }}</textarea>
-                                                <div id="q-duplicate-warning-1" class="q-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
+                                                <label for="bl-question-{{ $n }}">Texto de la pregunta <span class="required">*</span></label>
+                                                <textarea id="bl-question-{{ $n }}" class="form-textarea" placeholder="{{ $placeholder }}" rows="2" required>{{ $editStudy?->questions?->firstWhere('question_number', $n)?->question_text ?? '' }}</textarea>
+                                                <div id="q-duplicate-warning-{{ $n }}" class="q-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                                     <span>Las preguntas no pueden ser iguales.</span>
                                                 </div>
                                             </div>
                                             <div class="form-group" style="margin-bottom: 0;">
                                                 <label>Opciones de respuesta <span class="required">*</span></label>
-                                                <div id="answers-container-1" class="answers-container"></div>
+                                                <div id="answers-container-{{ $n }}" class="answers-container"></div>
                                                 <div style="margin-top: 10px;">
-                                                    <button type="button" class="btn-add-answer" data-question="1" id="btn-add-answer-1">
+                                                    <button type="button" class="btn-add-answer" data-question="{{ $n }}" id="btn-add-answer-{{ $n }}">
                                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
                                                         Agregar respuesta
                                                     </button>
                                                 </div>
-                                                <div id="answers-warning-1" class="answers-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
+                                                <div id="answers-warning-{{ $n }}" class="answers-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                                     <span class="warning-text"></span>
                                                 </div>
                                             </div>
                                         </div>
-
-                                        <!-- Pregunta 2 -->
-                                        <div class="q-col" id="q-col-2" style="display:none;">
-                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Pregunta 2</div>
-                                            <div class="form-group">
-                                                <label for="bl-question-2">Texto de la pregunta <span class="required">*</span></label>
-                                                <textarea id="bl-question-2" class="form-textarea" placeholder="Ej: ¿Cuál de las siguientes marcas de café conocés?" rows="2" required>{{ $q2?->question_text ?? '' }}</textarea>
-                                                <div id="q-duplicate-warning-2" class="q-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span>Las preguntas no pueden ser iguales.</span>
-                                                </div>
-                                            </div>
-                                            <div class="form-group" style="margin-bottom: 0;">
-                                                <label>Opciones de respuesta <span class="required">*</span></label>
-                                                <div id="answers-container-2" class="answers-container"></div>
-                                                <div style="margin-top: 10px;">
-                                                    <button type="button" class="btn-add-answer" data-question="2" id="btn-add-answer-2">
-                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                                                        Agregar respuesta
-                                                    </button>
-                                                </div>
-                                                <div id="answers-warning-2" class="answers-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span class="warning-text"></span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Pregunta 3 -->
-                                        <div class="q-col" id="q-col-3" style="display:none;">
-                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Pregunta 3</div>
-                                            <div class="form-group">
-                                                <label for="bl-question-3">Texto de la pregunta <span class="required">*</span></label>
-                                                <textarea id="bl-question-3" class="form-textarea" placeholder="Ej: ¿Qué tan probable es que recomiendes nuestra marca?" rows="2" required>{{ $q3?->question_text ?? '' }}</textarea>
-                                                <div id="q-duplicate-warning-3" class="q-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span>Las preguntas no pueden ser iguales.</span>
-                                                </div>
-                                            </div>
-                                            <div class="form-group" style="margin-bottom: 0;">
-                                                <label>Opciones de respuesta <span class="required">*</span></label>
-                                                <div id="answers-container-3" class="answers-container"></div>
-                                                <div style="margin-top: 10px;">
-                                                    <button type="button" class="btn-add-answer" data-question="3" id="btn-add-answer-3">
-                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                                                        Agregar respuesta
-                                                    </button>
-                                                </div>
-                                                <div id="answers-warning-3" class="answers-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span class="warning-text"></span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Pregunta 4 -->
-                                        <div class="q-col" id="q-col-4" style="display:none;">
-                                            <div style="font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">Pregunta 4</div>
-                                            <div class="form-group">
-                                                <label for="bl-question-4">Texto de la pregunta <span class="required">*</span></label>
-                                                <textarea id="bl-question-4" class="form-textarea" placeholder="Ej: ¿Dónde viste nuestro último anuncio?" rows="2" required>{{ $q4?->question_text ?? '' }}</textarea>
-                                                <div id="q-duplicate-warning-4" class="q-duplicate-warning" style="display: none; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span>Las preguntas no pueden ser iguales.</span>
-                                                </div>
-                                            </div>
-                                            <div class="form-group" style="margin-bottom: 0;">
-                                                <label>Opciones de respuesta <span class="required">*</span></label>
-                                                <div id="answers-container-4" class="answers-container"></div>
-                                                <div style="margin-top: 10px;">
-                                                    <button type="button" class="btn-add-answer" data-question="4" id="btn-add-answer-4">
-                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                                                        Agregar respuesta
-                                                    </button>
-                                                </div>
-                                                <div id="answers-warning-4" class="answers-warning" style="display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--danger-red);">
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                                                    <span class="warning-text"></span>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        @endforeach
                                     </div>
 
                                     <!-- Color Selector placed below questions -->
@@ -553,45 +436,21 @@
 
             <!-- Stepper Steps -->
             <div class="ai-stepper-list">
-                <!-- Step 1 -->
-                <div class="ai-step-row pending" id="ai-step-1">
-                    <div class="ai-step-icon"><span>1</span></div>
+                @foreach([
+                    1 => ['Creación en plataforma', 'Configuración y guardado en Google Sheets'],
+                    2 => ['Creativos & Backup', 'Compilación HTML5 y captura de imagen de seguridad'],
+                    3 => ['Despliegue en CM360', 'Campaña, Placements, Creativos y Anuncios'],
+                    4 => ['Tags', 'Generación de tags y exportación de excel'],
+                ] as $n => [$stepTitle, $stepDescription])
+                <div class="ai-step-row pending" id="ai-step-{{ $n }}">
+                    <div class="ai-step-icon"><span>{{ $n }}</span></div>
                     <div class="ai-step-info">
-                        <div class="ai-step-title">1. Creación en plataforma</div>
-                        <div class="ai-step-desc">Configuración y guardado en Google Sheets</div>
+                        <div class="ai-step-title">{{ $n }}. {{ $stepTitle }}</div>
+                        <div class="ai-step-desc">{{ $stepDescription }}</div>
                     </div>
                     <span class="ai-step-status-badge pending">Pendiente</span>
                 </div>
-
-                <!-- Step 2 -->
-                <div class="ai-step-row pending" id="ai-step-2">
-                    <div class="ai-step-icon"><span>2</span></div>
-                    <div class="ai-step-info">
-                        <div class="ai-step-title">2. Creativos & Backup</div>
-                        <div class="ai-step-desc">Compilación HTML5 y captura de imagen de seguridad</div>
-                    </div>
-                    <span class="ai-step-status-badge pending">Pendiente</span>
-                </div>
-
-                <!-- Step 3 -->
-                <div class="ai-step-row pending" id="ai-step-3">
-                    <div class="ai-step-icon"><span>3</span></div>
-                    <div class="ai-step-info">
-                        <div class="ai-step-title">3. Despliegue en CM360</div>
-                        <div class="ai-step-desc">Campaña, Placements, Creativos y Anuncios</div>
-                    </div>
-                    <span class="ai-step-status-badge pending">Pendiente</span>
-                </div>
-
-                <!-- Step 4 -->
-                <div class="ai-step-row pending" id="ai-step-4">
-                    <div class="ai-step-icon"><span>4</span></div>
-                    <div class="ai-step-info">
-                        <div class="ai-step-title">4. Tags</div>
-                        <div class="ai-step-desc">Generación de tags y exportación de excel</div>
-                    </div>
-                    <span class="ai-step-status-badge pending">Pendiente</span>
-                </div>
+                @endforeach
             </div>
 
             <!-- Action Button on Finish (hidden while running) -->

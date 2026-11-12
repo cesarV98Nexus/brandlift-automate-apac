@@ -208,18 +208,7 @@ class BrandliftStudy extends Model
      */
     public function getMarketNameAttribute(): string
     {
-        $markets = [
-            'PE' => 'Perú',
-            'PRI' => 'Puerto Rico',
-            'ARG' => 'Argentina',
-            'MIA' => 'Miami',
-            'MEX' => 'México',
-            'CHL' => 'Chile',
-            'COL' => 'Colombia',
-            'ECU' => 'Ecuador',
-        ];
-
-        return $markets[$this->market] ?? $this->market;
+        return config('brandlift.markets')[$this->market]['name'] ?? $this->market;
     }
 
     public function editLogs()

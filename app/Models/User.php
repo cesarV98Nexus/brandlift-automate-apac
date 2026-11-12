@@ -10,6 +10,23 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    /**
+     * Old market codes that may still be stored on users, mapped to config('brandlift.markets') keys.
+     *
+     * @var array<string, string>
+     */
+    private const LEGACY_MARKET_ALIASES = [
+        'PER' => 'PE',
+        'PR' => 'PRI',
+        'AR' => 'ARG',
+        'USA' => 'MIA',
+        'US' => 'MIA',
+        'MX' => 'MEX',
+        'CL' => 'CHL',
+        'CO' => 'COL',
+        'EC' => 'ECU',
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -119,35 +136,15 @@ class User extends Authenticatable
             return $this->hasGlobalAccess() ? 'Global' : null;
         }
 
-        $countries = [
-            'PE' => 'Perú',
-            'PER' => 'Perú',
-            'PRI' => 'Puerto Rico',
-            'PR' => 'Puerto Rico',
-            'ARG' => 'Argentina',
-            'AR' => 'Argentina',
-            'MIA' => 'Miami',
-            'USA' => 'Estados Unidos',
-            'US' => 'Estados Unidos',
-            'MEX' => 'México',
-            'MX' => 'México',
-            'CHL' => 'Chile',
-            'CL' => 'Chile',
-            'COL' => 'Colombia',
-            'CO' => 'Colombia',
-            'ECU' => 'Ecuador',
-            'EC' => 'Ecuador',
-        ];
+        $names = array_map(fn (array $market): string => $market['name'], config('brandlift.markets'));
 
-        if (count($assigned) === 1) {
-            $code = strtoupper($assigned[0]);
+        $label = function (string $market) use ($names): string {
+            $code = strtoupper($market);
 
-            return $countries[$code] ?? $code;
-        }
+            return $names[self::LEGACY_MARKET_ALIASES[$code] ?? $code] ?? $code;
+        };
 
-        $names = array_map(fn ($m) => $countries[strtoupper($m)] ?? $m, $assigned);
-
-        return implode(', ', $names);
+        return implode(', ', array_map($label, $assigned));
     }
 
     /**
