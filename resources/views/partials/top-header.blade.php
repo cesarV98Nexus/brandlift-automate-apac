@@ -5,7 +5,7 @@
         <x-locale-switcher />
         <div class="top-header-user">
             <div class="top-header-user-info" title="{{ Auth::user()->email ?? '' }}">
-                <div class="top-header-user-name">{{ Auth::user()->name ?? 'Usuario' }}</div>
+                <div class="top-header-user-name">{{ Auth::user()->name ?? __('Usuario') }}</div>
 
                 @php
                     $assignedMarkets = Auth::user()?->assigned_markets ?? [];
@@ -18,7 +18,7 @@
                     <div class="top-header-market-switcher" style="margin-top: 3px; display: inline-flex; align-items: center; gap: 6px;">
                         <span class="top-header-user-flag">{!! \App\Models\User::flagSvgForMarket($activeMarket) !!}</span>
                         <select onchange="switchUserMarket(this.value)" style="font-size: 11.5px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-input); background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; font-weight: 500; outline: none;">
-                            <option value="" {{ empty($activeMarket) ? 'selected' : '' }}>Todos los mercados</option>
+                            <option value="" {{ empty($activeMarket) ? 'selected' : '' }}>{{ __('Todos los mercados') }}</option>
                             @foreach($allMarkets as $code => $info)
                                 <option value="{{ $code }}" {{ $activeMarket === $code ? 'selected' : '' }}>{{ $info['name'] }} ({{ $code }})</option>
                             @endforeach
@@ -28,7 +28,7 @@
                     <div class="top-header-market-switcher" style="margin-top: 3px; display: inline-flex; align-items: center; gap: 6px;">
                         <span class="top-header-user-flag">{!! \App\Models\User::flagSvgForMarket($activeMarket) !!}</span>
                         <select onchange="switchUserMarket(this.value)" style="font-size: 11.5px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border-input); background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; font-weight: 500; outline: none;">
-                            <option value="" {{ empty($activeMarket) ? 'selected' : '' }}>Mis mercados ({{ $marketCount }})</option>
+                            <option value="" {{ empty($activeMarket) ? 'selected' : '' }}>{{ __('Mis mercados (:count)', ['count' => $marketCount]) }}</option>
                             @foreach($assignedMarkets as $code)
                                 @if(isset($allMarkets[$code]))
                                     <option value="{{ $code }}" {{ $activeMarket === $code ? 'selected' : '' }}>{{ $allMarkets[$code]['name'] }} ({{ $code }})</option>
@@ -49,13 +49,13 @@
         </div>
         <form action="{{ route('logout') }}" method="POST" class="top-header-logout-form">
             @csrf
-            <button type="submit" class="top-header-logout-btn" title="Cerrar sesión">
+            <button type="submit" class="top-header-logout-btn" title="{{ __('Cerrar sesión') }}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                     <polyline points="16 17 21 12 16 7"></polyline>
                     <line x1="21" y1="12" x2="9" y2="12"></line>
                 </svg>
-                <span>Cerrar sesión</span>
+                <span>{{ __('Cerrar sesión') }}</span>
             </button>
         </form>
     </div>

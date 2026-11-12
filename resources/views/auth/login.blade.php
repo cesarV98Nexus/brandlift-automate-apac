@@ -1,4 +1,4 @@
-<x-layouts.base title="Acceso — Brandlift Automate">
+<x-layouts.base :title="__('Acceso') . ' — Brandlift Automate'">
     <x-slot:head>
     <x-stylesheet href="css/pages/login.css" />
     </x-slot:head>
@@ -13,7 +13,7 @@
                     <span style="color: var(--wpp-lime); font-size: 0.6em; display: inline-block; margin-top: 8px;">| Creative Services LATAM</span>
                 </h1>
                 <p class="hero-subtitle">
-                    Crea fácilmente tus creativos Brandlift y obtén al instante los tags listos para tus DSPs. Optimiza tu flujo de trabajo y ahorra horas de comunicación.
+                    {{ __('Crea fácilmente tus creativos Brandlift y obtén al instante los tags listos para tus DSPs. Optimiza tu flujo de trabajo y ahorra horas de comunicación.') }}
                 </p>
             </div>
         </div>
@@ -25,8 +25,8 @@
                     <x-locale-switcher />
                 </div>
                 <div class="form-header">
-                    <h2>¡Bienvenido!</h2>
-                    <p>Ingresa tu correo corporativo</p>
+                    <h2>{{ __('¡Bienvenido!') }}</h2>
+                    <p>{{ __('Ingresa tu correo corporativo') }}</p>
                 </div>
 
                 @if (session('success'))
@@ -44,11 +44,11 @@
                 <form action="{{ route('login.send') }}" method="POST">
                     @csrf
                     <div class="form-group">
-                        <label for="email">Correo electrónico</label>
+                        <label for="email">{{ __('Correo electrónico') }}</label>
                         <input type="email" id="email" name="email" placeholder="usuario@wppmedia.com" required autofocus autocomplete="email">
                     </div>
 
-                    <button type="submit" class="btn-login">Ingresar ahora</button>
+                    <button type="submit" class="btn-login">{{ __('Ingresar ahora') }}</button>
                 </form>
             </div>
         </div>

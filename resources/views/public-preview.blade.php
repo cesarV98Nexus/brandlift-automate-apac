@@ -16,7 +16,7 @@
             <div class="toolbar-title-group">
                 <div class="toolbar-campaign">{{ $study->campaign_name }}</div>
                 <div class="toolbar-meta">
-                    <span>{{ $study->client_name ?? 'Anunciante' }}</span>
+                    <span>{{ $study->client_name ?? __('Anunciante') }}</span>
                     <span>•</span>
                     <span>{{ $study->market_name }} ({{ $study->market }})</span>
                     <span>•</span>
@@ -50,19 +50,19 @@
             @if($study->creatives->count() > 1)
                 <select id="variant-switcher" class="variant-select" onchange="switchVariant(this.value)">
                     @foreach($study->creatives as $cr)
-                        <option value="{{ $cr->id }}">Variante: {{ $cr->variant_key }}</option>
+                        <option value="{{ $cr->id }}">{{ __('Variante: :key', ['key' => $cr->variant_key]) }}</option>
                     @endforeach
                 </select>
             @endif
 
-            <button type="button" class="btn-tb btn-tb-secondary" onclick="reloadAdFrame()" title="Reiniciar creativo interactivo">
+            <button type="button" class="btn-tb btn-tb-secondary" onclick="reloadAdFrame()" title="{{ __('Reiniciar creativo interactivo') }}">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                Reiniciar
+                {{ __('Reiniciar') }}
             </button>
 
             <button type="button" class="btn-tb btn-tb-primary" onclick="copyShareLink()">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                Compartir Preview
+                {{ __('Compartir Preview') }}
             </button>
         </div>
     </header>
@@ -223,7 +223,7 @@
     <!-- Toast -->
     <div id="toast" class="toast-notification">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--wpp-lime)" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-        <span id="toast-message">Enlace de preview copiado al portapapeles</span>
+        <span id="toast-message">{{ __('Enlace de preview copiado al portapapeles') }}</span>
     </div>
 
     <script>window.BRANDLIFT_STUDY_ID = @js($study->liquid_id);</script>
