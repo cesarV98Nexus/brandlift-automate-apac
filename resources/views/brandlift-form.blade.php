@@ -1,15 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Creador de brandlifts — WPP Media</title>
-    <meta name="description" content="Herramienta para crear creativos de Brandlift automáticos para Campaign Manager 360">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="{{ asset('css/wpp-design-system.css') }}?v={{ filemtime(public_path('css/wpp-design-system.css')) }}">
+<x-layouts.app title="Creador de brandlifts — WPP Media" description="Herramienta para crear creativos de Brandlift automáticos para Campaign Manager 360" :header="isset($editStudy) && $editStudy ? 'Editar brandlift' : 'Crear brandlift'" active="brandlift">
+    <x-slot:head>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <style>
@@ -1607,17 +1597,8 @@
         @media (max-width: 768px) {
         }
     </style>
-</head>
-<body>
-    <div class="app-layout">
-        @include('partials.sidebar', ['active' => 'brandlift'])
+    </x-slot:head>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Header -->
-            @include('partials.top-header', ['title' => isset($editStudy) && $editStudy ? 'Editar brandlift' : 'Crear brandlift'])
-
-            <div class="content-area">
 
         @if(isset($editStudy) && $editStudy)
         <div style="background: rgba(176, 244, 103, 0.15); border: 1px solid rgba(176, 244, 103, 0.3); border-radius: var(--radius-md); padding: 12px 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
@@ -5941,8 +5922,4 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
         }, 300);
     }
     </script>
-            </div><!-- .content-area -->
-        </main><!-- .main-content -->
-    </div><!-- .app-layout -->
-</body>
-</html>
+</x-layouts.app>

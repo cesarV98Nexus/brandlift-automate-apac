@@ -1,15 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Reportes & Analítica — WPP Media</title>
-    <meta name="description" content="Reportes consolidados y analítica de estudios de Brandlift para WPP Media LATAM">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="{{ asset('css/wpp-design-system.css') }}?v={{ filemtime(public_path('css/wpp-design-system.css')) }}">
+<x-layouts.app title="Reportes & Analítica — WPP Media" description="Reportes consolidados y analítica de estudios de Brandlift para WPP Media LATAM" header="Reportes & Métricas" active="reports">
+    <x-slot:head>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <style>
         :root {
@@ -191,17 +181,8 @@
             transform: translateY(-1px);
         }
     </style>
-</head>
-<body>
-    <div class="app-layout">
-        @include('partials.sidebar', ['active' => 'reports'])
+    </x-slot:head>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Header -->
-            @include('partials.top-header', ['title' => 'Reportes & Métricas'])
-
-            <div class="content-area">
                 <!-- KPI Cards -->
                 <div class="kpi-grid">
                     <div class="kpi-card">
@@ -400,10 +381,8 @@
                     </table>
                 </div>
             </div>
-            </div><!-- .content-area -->
-        </main>
-    </div>
 
+    <x-slot:scripts>
     <!-- Excel Export Script -->
     <script>
         function exportReportsTableToExcel() {
@@ -466,5 +445,5 @@
             XLSX.writeFile(wb, filename);
         }
     </script>
-</body>
-</html>
+    </x-slot:scripts>
+</x-layouts.app>

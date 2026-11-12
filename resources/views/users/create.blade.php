@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crear usuario — Brandlift Automate</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="{{ asset('css/wpp-design-system.css') }}?v={{ filemtime(public_path('css/wpp-design-system.css')) }}">
+<x-layouts.app title="Crear usuario — Brandlift Automate" header="Crear usuario" active="users">
+    <x-slot:head>
     <style>
         /* ===== PAGE-SPECIFIC STYLES ===== */
 
@@ -105,16 +97,8 @@
         }
         .back-link:hover { color: var(--wpp-navy); }
     </style>
-</head>
-<body>
-    <div class="app-layout">
-        @include('partials.sidebar', ['active' => 'users'])
+    </x-slot:head>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            @include('partials.top-header', ['title' => 'Crear usuario'])
-
-            <div class="content-area">
         <div class="form-wrapper">
             <a href="{{ route('users.index') }}" class="back-link">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -193,9 +177,8 @@
             </div>
         </div>
     </div>
-            </div><!-- .content-area -->
-        </main><!-- .main-content -->
-    </div><!-- .app-layout -->
+
+    <x-slot:scripts>
     <script>
         function toggleMarketSelect() {
             const role = document.getElementById('role').value;
@@ -207,5 +190,5 @@
             }
         }
     </script>
-</body>
-</html>
+    </x-slot:scripts>
+</x-layouts.app>

@@ -1,15 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Dashboard — historial de brandlifts</title>
-    <meta name="description" content="Dashboard de historial de Brandlifts creados para Campaign Manager 360">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="{{ asset('css/wpp-design-system.css') }}?v={{ filemtime(public_path('css/wpp-design-system.css')) }}">
+<x-layouts.app title="Dashboard — historial de brandlifts" description="Dashboard de historial de Brandlifts creados para Campaign Manager 360" header="Dashboard" active="dashboard">
+    <x-slot:head>
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <style>
         /* ===== PAGE-SPECIFIC VARIABLE ALIASES (backward compat) ===== */
@@ -1207,17 +1197,8 @@
             transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
     </style>
-</head>
-<body>
-    <div class="app-layout">
-        @include('partials.sidebar', ['active' => 'dashboard'])
+    </x-slot:head>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Header -->
-            @include('partials.top-header', ['title' => 'Dashboard'])
-
-            <div class="content-area">
         <!-- KPI Cards -->
         <div class="kpi-grid">
             <div class="kpi-card animate-in">
@@ -1370,7 +1351,7 @@
             </div>
             <div class="modal-body" style="padding: 24px;">
                 <input type="hidden" id="send-tags-study-id">
-                
+
                 <!-- View 1: Form View -->
                 <div id="send-tags-form-view">
                     <div style="margin-bottom: 16px;">
@@ -1711,7 +1692,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
     function renderTable(paginatedData) {
         const tbody = $('#table-body');
         const data = paginatedData.data || [];
-        
+
         // Expose globally for the edit modal
         window.allStudies = data;
 
@@ -1910,7 +1891,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
         buttons.appendChild(nextBtn);
     }
 
-    
+
     // ===== HISTORY MODAL =====
     function closeHistoryModal() {
         $('#history-modal').classList.remove('active');
@@ -1934,12 +1915,12 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             }
 
             let html = '<div style="display: flex; flex-direction: column; gap: 15px;">';
-            
+
             logs.forEach(log => {
                 const date = new Date(log.created_at);
                 const dateStr = date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
                 const userName = log.user ? log.user.name : 'Desconocido';
-                
+
                 let details = '';
                 if (log.changes_made && log.changes_made.old_questions && log.changes_made.new_questions) {
                     details = `<div style="font-size: 12px; margin-top: 5px; color: var(--text-secondary); background: rgba(0,0,0,0.02); padding: 8px; border-radius: 4px;">
@@ -2071,7 +2052,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             let cm360Html = '';
             const fallbackDetailAccId = String(s.cm360_profile_id || '') === '11281445' || (!s.cm360_profile_id && String(s.market || '').toUpperCase() === 'MEX') ? '936782' : '732535';
             const detailAccountId = s.cm360_account_id || fallbackDetailAccId;
-            const detailCm360Url = s.cm360_url || (s.cm360_campaign_id 
+            const detailCm360Url = s.cm360_url || (s.cm360_campaign_id
                 ? `https://campaignmanager.google.com/trafficking/#/accounts/${detailAccountId}/campaigns/${s.cm360_campaign_id}/explorer?statuses=0;2`
                 : null);
 
@@ -2151,8 +2132,8 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             }
 
             // Vista previa
-            const previewCreativeHtml = (firstQ && firstQ.creative_html) 
-                || (s.creatives && s.creatives.length > 0 && s.creatives[0].creative_html) 
+            const previewCreativeHtml = (firstQ && firstQ.creative_html)
+                || (s.creatives && s.creatives.length > 0 && s.creatives[0].creative_html)
                 || null;
             const previewUrl = `/preview/${s.liquid_id || s.id}`;
 
@@ -2316,7 +2297,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                     <div class="detail-modal-left">
                         ${errorAlertHtmlTop}
                         ${clickActionHtmlTop}
-                        
+
                         <div class="detail-summary-card">
                             <div class="detail-summary-top">
                                 <div class="detail-summary-title-group">
@@ -2862,7 +2843,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                 `;
                 btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">check</span> Sincronizado`;
                 showToast('¡Brandlift sincronizado exitosamente con CM360!');
-                
+
                 fetchHistory(currentPage);
 
                 setTimeout(() => {
@@ -3198,7 +3179,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             });
 
             const data = await res.json();
-            
+
             if (res.ok && data.success) {
                 showToast(data.message);
                 openDetail(id); // Reload modal details
@@ -3321,10 +3302,10 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                 showToast('No hay tags disponibles para descargar', true);
                 return;
             }
-            
+
             const dataForExcel = [];
             dataForExcel.push(["Placement", "Placement ID", "Ad", "Ad ID", "Creative", "Creative ID", "Creative Type", "Tag Format", "Tag"]);
-            
+
             tagsData.forEach(r => {
                 if (r.ad_tags && r.ad_tags.length > 0) {
                     r.ad_tags.forEach(tag => {
@@ -3337,14 +3318,14 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                         const adId = r.ad_id || '';
                         const creativeType = 'HTML5_BANNER';
                         const tagFormat = tag.format || 'PLACEMENT_TAG_IFRAME_JAVASCRIPT';
-                        
+
                         dataForExcel.push([
                             placementName, placementId, adName, adId, creativeName, creativeId, creativeType, tagFormat, tagString
                         ]);
                     });
                 }
             });
-            
+
             const ws = XLSX.utils.aoa_to_sheet(dataForExcel);
 
             // Add styles for headers and wrapping
@@ -3353,7 +3334,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                 for (let C = range.s.c; C <= range.e.c; ++C) {
                     const cellRef = XLSX.utils.encode_cell({r: R, c: C});
                     if (!ws[cellRef]) continue;
-                    
+
                     const cellStyle = {
                         font: { sz: 11, name: 'Calibri' },
                         alignment: { vertical: 'top' },
@@ -3377,7 +3358,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
                     ws[cellRef].s = cellStyle;
                 }
             }
-            
+
             // Define column widths
             ws['!cols'] = [
                 { wch: 35 }, // Placement
@@ -3392,7 +3373,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, "Tags");
-            
+
             const market = btn.getAttribute('data-market') || '';
             let client = btn.getAttribute('data-client') || '';
             client = client.trim();
@@ -3401,7 +3382,7 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             const year = new Date().getFullYear();
             const month = String(new Date().getMonth() + 1).padStart(2, '0');
             const fileName = `${year}_${month}_WMSCSLATAM_${market}_${client.replace(/\s+/g,'_')}_${campaignName}_Tags_brandlift_b`;
-            
+
             XLSX.writeFile(wb, `${fileName}.xlsx`);
         } catch (e) {
             console.error(e);
@@ -3417,9 +3398,8 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             }
         });
     </script>
-            </div><!-- .content-area -->
-        </main><!-- .main-content -->
-    </div><!-- .app-layout -->
+
+    <x-slot:scripts>
 <!-- Edit Questions Modal -->
 <!-- History Modal -->
 <div class="modal-overlay" id="history-modal">
@@ -3440,11 +3420,11 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
 <div id="edit-questions-modal" class="modal-overlay hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,80,0.5); backdrop-filter: blur(8px); z-index: 9999; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;">
     <div style="background: var(--bg-card); width: 950px; max-width: 95%; max-height: 90vh; border-radius: var(--radius-xl); border: none; box-shadow: var(--shadow-modal); padding: 32px; position: relative; display: flex; gap: 30px;">
         <button onclick="closeEditQuestionsModal()" style="position: absolute; top: 20px; right: 20px; background: rgba(0,0,80,0.05); border: none; border-radius: 50%; width: 32px; height: 32px; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; transition: all 0.2s;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-        
+
         <!-- Left: Form -->
         <div style="flex: 1; overflow-y: auto; padding-right: 15px;">
             <h3 style="color: var(--wpp-navy); font-size: 18px; font-weight: 700; margin-top: 0; margin-bottom: 20px;">Editar Preguntas</h3>
-            
+
             <div style="margin-bottom: 20px;">
                 <label style="display: block; color: var(--text-secondary); font-size: 13px; font-weight: 600; margin-bottom: 8px;">Tema de Color</label>
                 <div style="display: flex; gap: 10px;">
@@ -3458,14 +3438,14 @@ Por favor verificar la correcta implementación antes del inicio de la pauta.</t
             </div>
 
             <div id="edit-questions-container" style="display: flex; flex-direction: column; gap: 20px;"></div>
-            
+
             <!-- Actions moved to the right column -->
         </div>
 
         <!-- Right: Preview -->
         <div style="width: 330px; display: flex; flex-direction: column; align-items: center; border-left: 1px solid var(--border-card); padding-left: 20px;">
 
-            
+
             <label style="color: var(--text-secondary); font-size: 13px; font-weight: 600; margin-bottom: 10px; align-self: flex-start;">Vista previa</label>
             <div style="text-align: center; margin-bottom: 10px; width: 100%;">
                 <button type="button" class="btn btn-secondary" onclick="updateModalPreview()" style="font-size: 12px; padding: 6px 12px; cursor: pointer; background: transparent; border: 1px solid var(--border-card); border-radius: var(--radius-sm); color: var(--text-secondary);">
@@ -3520,7 +3500,7 @@ async function openEditQuestionsModal(studyId) {
 
     const modal = document.getElementById('edit-questions-modal');
     modal.classList.remove('hidden');
-    
+
     // Set initial preview
     updateModalPreview();
 
@@ -3547,7 +3527,7 @@ function closeEditQuestionsModal() {
                         ${idx > 0 ? `<button type="button" onclick="removeEditQuestion(${idx})" style="background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 12px;">Eliminar</button>` : ''}
                     </div>
                     <input type="text" class="form-input edit-q-text" value="${escapeAttr(q.question_text || q.question || '')}" placeholder="Escribe la pregunta" style="width: 100%; margin-bottom: 15px;" oninput="updateModalPreview()" required>
-                    
+
                     <label style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; display: block;">Respuestas</label>
                     <div class="edit-answers-container" style="display: flex; flex-direction: column; gap: 8px;">
                         ${q.answers.map((ans, aIdx) => `
@@ -3568,7 +3548,7 @@ function closeEditQuestionsModal() {
 
         const blocks = document.querySelectorAll('.question-block');
         const newQuestions = [];
-        
+
         for (const block of blocks) {
             const qText = block.querySelector('.edit-q-text').value;
             const aTexts = Array.from(block.querySelectorAll('.edit-a-text')).map(i => i.value);
@@ -3576,7 +3556,7 @@ function closeEditQuestionsModal() {
         }
 
         const theme = document.querySelector('input[name="edit-theme"]:checked').value;
-        
+
         const html = generateCreativeHTML(
             newQuestions,
             editingStudy.creative_width || 300,
@@ -3663,7 +3643,7 @@ function generateCreativeHTML(questionsData, w, h, campaign, market, groupName, 
  .btn-anim:active { transform: scale(0.96); }
 </style>
 <script>
- var webhookUrl = "${resolvedWebhookUrl}"; 
+ var webhookUrl = "${resolvedWebhookUrl}";
  var surveyData = {};
  var sessionUserId = Date.now().toString() + Math.floor(Math.random() * 1000).toString();
  var answeredQuestions = {};
@@ -3685,7 +3665,7 @@ function generateCreativeHTML(questionsData, w, h, campaign, market, groupName, 
      }
    }
  }
- 
+
  window.onload = function() {
    fitQuestionTexts();
    var q1 = document.getElementById('screen-q1');
@@ -3854,11 +3834,11 @@ async function saveEditedQuestions() {
     const theme = document.querySelector('input[name="edit-theme"]:checked').value;
     const blocks = document.querySelectorAll('.question-block');
     const newQuestions = [];
-    
+
     for (const block of blocks) {
         const qText = block.querySelector('.edit-q-text').value.trim();
         const aTexts = Array.from(block.querySelectorAll('.edit-a-text')).map(i => i.value.trim()).filter(v => v);
-        
+
         if (!qText || aTexts.length < 2) {
             alert('Asegúrate de llenar todas las preguntas y al menos 2 respuestas por pregunta.');
             return;
@@ -3950,5 +3930,5 @@ async function saveEditedQuestions() {
     }
 }
 </script>
-</body>
-</html>
+    </x-slot:scripts>
+</x-layouts.app>

@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Usuarios — Brandlift Automate</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="{{ asset('css/wpp-design-system.css') }}?v={{ filemtime(public_path('css/wpp-design-system.css')) }}">
+<x-layouts.app title="Usuarios — Brandlift Automate" header="Gestión de usuarios" active="users">
+    <x-slot:head>
     <style>
         /* ===== PAGE-SPECIFIC STYLES ===== */
 
@@ -88,7 +80,7 @@
             align-items: center;
             justify-content: center;
         }
-        
+
         .btn-submit:hover {
             background-color: var(--wpp-navy);
             color: var(--wpp-lime);
@@ -136,16 +128,8 @@
             border: 1px solid rgba(147, 223, 227, 0.3);
         }
     </style>
-</head>
-<body>
-    <div class="app-layout">
-        @include('partials.sidebar', ['active' => 'users'])
+    </x-slot:head>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            @include('partials.top-header', ['title' => 'Gestión de usuarios'])
-
-            <div class="content-area">
                 <div class="content-wrapper">
             <div class="header">
                 <h1>Gestión de usuarios</h1>
@@ -249,9 +233,8 @@
             </div>
         </div>
     </div>
-            </div><!-- .content-area -->
-        </main><!-- .main-content -->
-    </div><!-- .app-layout -->
+
+    <x-slot:scripts>
     <script>
         function copyLoginLink(url, btn) {
             navigator.clipboard.writeText(url).then(() => {
@@ -267,5 +250,5 @@
             });
         }
     </script>
-</body>
-</html>
+    </x-slot:scripts>
+</x-layouts.app>

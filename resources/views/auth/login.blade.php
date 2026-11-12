@@ -1,13 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Acceso — Brandlift Automate</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <link rel="stylesheet" href="{{ asset('css/wpp-design-system.css') }}?v={{ filemtime(public_path('css/wpp-design-system.css')) }}">
+<x-layouts.base title="Acceso — Brandlift Automate">
+    <x-slot:head>
     <style>
         /* ===== LOGIN SPLIT LAYOUT ===== */
         body {
@@ -30,7 +22,7 @@
             flex: 1;
             background-color: var(--wpp-navy);
             /* Subtle geometric overlay using radial gradients */
-            background-image: 
+            background-image:
                 radial-gradient(circle at 15% 50%, rgba(255,255,255,0.03) 0%, transparent 50%),
                 radial-gradient(circle at 85% 30%, rgba(84, 101, 255, 0.1) 0%, transparent 50%);
             color: var(--wpp-white);
@@ -216,10 +208,10 @@
             }
         }
     </style>
-</head>
-<body>
+    </x-slot:head>
+
     <div class="split-layout">
-        
+
         <!-- Left Hero Section -->
         <div class="login-hero">
             <div class="hero-content">
@@ -259,12 +251,11 @@
                         <label for="email">Correo electrónico</label>
                         <input type="email" id="email" name="email" placeholder="usuario@wppmedia.com" required autofocus autocomplete="email">
                     </div>
-                    
+
                     <button type="submit" class="btn-login">Ingresar ahora</button>
                 </form>
             </div>
         </div>
 
     </div>
-</body>
-</html>
+</x-layouts.base>
