@@ -30,7 +30,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // Rutas Públicas de API
 // API: Receive answers from creatives (Bypasses CSRF because it's called from an external iframe)
 Route::post('/api/brandlift/submit', [SurveyResponseController::class, 'submitResponse'])
-    ->withoutMiddleware([VerifyCsrfToken::class]);
+    ->withoutMiddleware([VerifyCsrfToken::class])
+    ->name('brandlift.submit');
 
 // Vista Previa Pública (Simulador Web Responsive para compartir)
 Route::get('/preview/{study}', [PublicPreviewController::class, 'publicPreview'])->name('brandlift.public-preview');
