@@ -1,0 +1,105 @@
+/* ===== PAGE-SPECIFIC STYLES ===== */
+
+
+
+
+/* Form */
+.form-wrapper {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-card);
+}
+
+.alert-error {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #f87171;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.header h1 {
+    font-size: 28px;
+    margin: 0;
+}
+
+.page-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    box-shadow: var(--shadow-card);
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+input, select {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border-input);
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'WPP', sans-serif;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: all var(--transition-fast);
+}
+
+input:focus, select:focus {
+    border-color: var(--border-input-focus);
+    box-shadow: 0 0 0 3px rgba(147, 223, 227, 0.15);
+    background: var(--wpp-white);
+}
+
+button.btn-submit {
+    width: 100%;
+    background: var(--wpp-navy);
+    color: var(--wpp-lime);
+    border: none;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    font-family: 'WPP', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all var(--transition-fast);
+    box-shadow: 0 4px 12px rgba(0, 0, 80, 0.15);
+}
+
+button.btn-submit:hover {
+    background: #000070;
+    box-shadow: 0 6px 16px rgba(0, 0, 80, 0.2);
+    transform: translateY(-1px);
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    transition: color var(--transition-fast);
+}
+.back-link:hover { color: var(--wpp-navy); }
