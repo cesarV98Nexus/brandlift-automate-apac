@@ -69,7 +69,7 @@ class ReportTest extends TestCase
         $response = $this->actingAs($user)->get(route('reports'));
 
         $response->assertOk();
-        $response->assertSee('Fecha Fin');
+        $response->assertSee('Finaliza');
         $response->assertSee('Estado');
         $response->assertDontSee('<th>Inversión</th>', false);
         $response->assertSee('Activa');
