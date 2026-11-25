@@ -5,9 +5,10 @@
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
 
-const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const MONTHS_ES = [t('Enero'), t('Febrero'), t('Marzo'), t('Abril'), t('Mayo'), t('Junio'), t('Julio'), t('Agosto'), t('Septiembre'), t('Octubre'), t('Noviembre'), t('Diciembre')];
 const MARKET_NAMES = window.BRANDLIFT_MARKET_NAMES;
-const STATUS_LABELS = { 'created': 'Creado', 'pushed': 'Subido', 'cm360_pushed': 'Subido', 'active': 'Activo', 'inactive': 'Desactivado', 'error': 'Error' };
+const STATUS_LABELS = { 'created': t('Creado'), 'pushed': t('Subido'), 'cm360_pushed': t('Subido'), 'active': t('Activo'), 'inactive': t('Desactivado'), 'error': t('Error') };
+const DATE_LOCALE = (document.documentElement.lang || '').toLowerCase().startsWith('en') ? 'en-US' : 'es-ES';
 
 let currentPage = 1;
 let debounceTimer = null;
@@ -112,7 +113,7 @@ async function fetchHistory(page = 1) {
         renderTable(data.studies);
     } catch (e) {
         console.error('Error fetching history:', e);
-        showToast('Error al cargar el historial', true);
+        showToast(t('Error al cargar el historial'), true);
     }
 }
 
@@ -123,7 +124,7 @@ function updateKPIs(stats) {
     animateCounter('kpi-active', stats.active);
 
     const now = new Date();
-    $('#kpi-month-label').textContent = `Brandlifts en ${MONTHS_ES[now.getMonth()]}`;
+    $('#kpi-month-label').textContent = t('Brandlifts en :month', { month: MONTHS_ES[now.getMonth()] });
 }
 
 function animateCounter(id, target) {
@@ -149,36 +150,36 @@ function animateCounter(id, target) {
 function getStudyErrorInfo(study) {
     let full = study.error_message || '';
     let type = 'cm360';
-    let short = 'Sincronización pendiente';
+    let short = t('Sincronización pendiente');
 
     if (!full) {
         if (!study.sheet_id) {
             type = 'sheet';
-            short = 'Hoja de respuestas pendiente';
-            full = 'No se ha creado o vinculado la hoja de cálculo de Google Sheets para almacenar respuestas.';
+            short = t('Hoja de respuestas pendiente');
+            full = t('No se ha creado o vinculado la hoja de cálculo de Google Sheets para almacenar respuestas.');
         } else if (!study.cm360_pushed || !study.cm360_campaign_id) {
             type = 'cm360';
-            short = 'Sincronización pendiente';
-            full = 'Los creativos interactivos están generados, pero aún no han sido sincronizados con Google Campaign Manager 360.';
+            short = t('Sincronización pendiente');
+            full = t('Los creativos interactivos están generados, pero aún no han sido sincronizados con Google Campaign Manager 360.');
         } else {
             type = 'general';
-            short = 'Revisión requerida';
-            full = 'El estudio requiere revisión de configuración para activarse completamente.';
+            short = t('Revisión requerida');
+            full = t('El estudio requiere revisión de configuración para activarse completamente.');
         }
     } else {
         const lower = full.toLowerCase();
         if (lower.includes('sheet') || lower.includes('drive')) {
             type = 'sheet';
-            short = 'Hoja de respuestas pendiente';
+            short = t('Hoja de respuestas pendiente');
         } else if (lower.includes('cm360') || lower.includes('campaign') || lower.includes('advertiser') || lower.includes('perfil') || lower.includes('creative')) {
             type = 'cm360';
-            short = 'Sincronización pendiente';
+            short = t('Sincronización pendiente');
         } else if (lower.includes('tag')) {
             type = 'cm360';
-            short = 'Tags pendientes';
+            short = t('Tags pendientes');
         } else {
             type = 'general';
-            short = 'Revisión requerida';
+            short = t('Revisión requerida');
         }
     }
 
@@ -203,15 +204,15 @@ function renderTable(paginatedData) {
     $('#empty-state').style.display = 'none';
 
     tbody.innerHTML = data.map((study, idx) => {
-        const endDateStr = study.end_date ? new Date(study.end_date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+        const endDateStr = study.end_date ? new Date(study.end_date).toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
         const hasError = study.status === 'error';
         const errorInfo = hasError ? getStudyErrorInfo(study) : null;
 
         let vigenciaHtml = '-';
         if (study.status === 'inactive') {
-            vigenciaHtml = `<span class="status-indicator inactive"><span class="status-dot"></span>Desactivado</span>`;
+            vigenciaHtml = `<span class="status-indicator inactive"><span class="status-dot"></span>${t('Desactivado')}</span>`;
         } else if (hasError) {
-            vigenciaHtml = `<span class="status-indicator error" onclick="event.stopPropagation(); openResolutionModal(${study.id})" style="cursor: pointer;" data-tooltip="Haz clic para diagnosticar y resolver" data-tooltip-title="${escapeHtml(errorInfo.short)}"><span class="status-dot"></span>${escapeHtml(errorInfo.short)}</span>`;
+            vigenciaHtml = `<span class="status-indicator error" onclick="event.stopPropagation(); openResolutionModal(${study.id})" style="cursor: pointer;" data-tooltip="${t('Haz clic para diagnosticar y resolver')}" data-tooltip-title="${escapeHtml(errorInfo.short)}"><span class="status-dot"></span>${escapeHtml(errorInfo.short)}</span>`;
         } else if (study.end_date) {
             const now = new Date();
             now.setHours(0, 0, 0, 0);
@@ -219,21 +220,21 @@ function renderTable(paginatedData) {
             const endDate = new Date(y, m - 1, d);
 
             if (endDate >= now) {
-                vigenciaHtml = `<span class="status-indicator active"><span class="status-dot"></span>Activo</span>`;
+                vigenciaHtml = `<span class="status-indicator active"><span class="status-dot"></span>${t('Activo')}</span>`;
             } else {
-                vigenciaHtml = `<span class="status-indicator finished"><span class="status-dot"></span>Finalizado</span>`;
+                vigenciaHtml = `<span class="status-indicator finished"><span class="status-dot"></span>${t('Finalizado')}</span>`;
             }
         }
 
         const sheetUrl = study.sheet_id ? `https://docs.google.com/spreadsheets/d/${study.sheet_id}` : null;
         const sheetCell = sheetUrl
-            ? `<a href="${sheetUrl}" target="_blank" rel="noopener noreferrer" class="table-link table-link-sheet" data-tooltip="Abrir la hoja de Google Sheets donde se reciben y almacenan las respuestas del Brandlift." data-tooltip-title="Google Sheets" data-tooltip-icon="table_chart" onclick="event.stopPropagation()">
+            ? `<a href="${sheetUrl}" target="_blank" rel="noopener noreferrer" class="table-link table-link-sheet" data-tooltip="${t('Abrir la hoja de Google Sheets donde se reciben y almacenan las respuestas del Brandlift.')}" data-tooltip-title="Google Sheets" data-tooltip-icon="table_chart" onclick="event.stopPropagation()">
                 <span translate="no" class="material-symbols-outlined notranslate link-icon">table_chart</span>
                 <span>Google Sheet</span>
                 <span translate="no" class="material-symbols-outlined notranslate ext-icon">open_in_new</span>
                </a>`
             : (hasError
-                ? `<span style="color:#ef4444;font-size:12px;font-weight:500;cursor:pointer;" onclick="event.stopPropagation(); openResolutionModal(${study.id})" data-tooltip="Haz clic para diagnosticar o vincular una hoja de cálculo" data-tooltip-title="Hoja pendiente">No disponible</span>`
+                ? `<span style="color:#ef4444;font-size:12px;font-weight:500;cursor:pointer;" onclick="event.stopPropagation(); openResolutionModal(${study.id})" data-tooltip="${t('Haz clic para diagnosticar o vincular una hoja de cálculo')}" data-tooltip-title="${t('Hoja pendiente')}">${t('No disponible')}</span>`
                 : `<span style="color:var(--text-muted);font-size:12px;">—</span>`);
 
         const fallbackAccountId = String(study.cm360_profile_id || '') === '11281445' || (!study.cm360_profile_id && String(study.market || '').toUpperCase() === 'MEX') ? '936782' : '732535';
@@ -243,8 +244,8 @@ function renderTable(paginatedData) {
             : null);
 
         const cm360Cell = cm360Url
-            ? `<a href="${cm360Url}" target="_blank" rel="noopener noreferrer" class="table-link table-link-cm360" data-tooltip="Abrir la campaña en Google Campaign Manager 360 para verificar el tráfico y los creativos." data-tooltip-title="Campaign Manager 360" data-tooltip-icon="open_in_new" data-cm360-url="${cm360Url.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); openCm360Campaign(this); return false;">
-                <span>Ver campaña</span>
+            ? `<a href="${cm360Url}" target="_blank" rel="noopener noreferrer" class="table-link table-link-cm360" data-tooltip="${t('Abrir la campaña en Google Campaign Manager 360 para verificar el tráfico y los creativos.')}" data-tooltip-title="Campaign Manager 360" data-tooltip-icon="open_in_new" data-cm360-url="${cm360Url.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); openCm360Campaign(this); return false;">
+                <span>${t('Ver campaña')}</span>
                 <span translate="no" class="material-symbols-outlined notranslate ext-icon">open_in_new</span>
                </a>`
             : `<span style="color:var(--text-muted);font-size:12px;">—</span>`;
@@ -253,25 +254,25 @@ function renderTable(paginatedData) {
 
         const advertiserCountryHtml = (study.client_name || study.market)
             ? `<div class="td-campaign-sub" style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-                <span style="font-weight: 500; color: var(--text-secondary);">${escapeHtml(study.client_name || 'Sin anunciante')}</span>
+                <span style="font-weight: 500; color: var(--text-secondary);">${escapeHtml(study.client_name || t('Sin anunciante'))}</span>
                 ${study.market ? `<span style="opacity: 0.4;">•</span><span>${escapeHtml(marketName || '')} <span style="opacity: 0.65;">· ${escapeHtml(study.market)}</span></span>` : ''}
                </div>`
             : '';
 
         const errorAlertHtml = hasError
-            ? `<div class="row-error-hint" onclick="event.stopPropagation(); openResolutionModal(${study.id})" data-tooltip="Haz clic para diagnosticar y resolver" data-tooltip-title="${escapeHtml(errorInfo.short)}" style="cursor: pointer;">
+            ? `<div class="row-error-hint" onclick="event.stopPropagation(); openResolutionModal(${study.id})" data-tooltip="${t('Haz clic para diagnosticar y resolver')}" data-tooltip-title="${escapeHtml(errorInfo.short)}" style="cursor: pointer;">
                 <span translate="no" class="material-symbols-outlined notranslate error-icon">build</span>
                 <span>${escapeHtml(errorInfo.short)}</span>
-                <span style="font-size: 10px; opacity: 0.75; margin-left: 2px;">• Resolver</span>
+                <span style="font-size: 10px; opacity: 0.75; margin-left: 2px;">• ${t('Resolver')}</span>
                </div>`
             : '';
 
         const assignedList = Array.isArray(study.assigned_users_info) ? study.assigned_users_info : [];
         const assignedNamesStr = assignedList.map(u => u.name).join(', ');
         const assignedBadgeHtml = assignedList.length > 0
-            ? `<div style="margin-top: 5px; display: inline-flex; align-items: center; gap: 5px; background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.25); color: #0369a1; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; cursor: pointer;" onclick="event.stopPropagation(); openAssignModal(${study.id})" title="En seguimiento: ${escapeHtml(assignedNamesStr)}">
+            ? `<div style="margin-top: 5px; display: inline-flex; align-items: center; gap: 5px; background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.25); color: #0369a1; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; cursor: pointer;" onclick="event.stopPropagation(); openAssignModal(${study.id})" title="${t('En seguimiento: :names', { names: escapeHtml(assignedNamesStr) })}">
                 <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 13px;">group</span>
-                <span>Seguimiento: ${escapeHtml(assignedNamesStr)}</span>
+                <span>${t('Seguimiento: :names', { names: escapeHtml(assignedNamesStr) })}</span>
                </div>`
             : '';
 
@@ -290,23 +291,23 @@ function renderTable(paginatedData) {
                 <td>
                     <div class="actions-cell" onclick="event.stopPropagation()">
                         ${hasError ? `
-                        <button type="button" class="btn-action warning" data-tooltip="Diagnosticar errores de sincronización CM360 o vincular la hoja de Google Sheets." data-tooltip-title="Resolver problema" data-tooltip-icon="build" onclick="openResolutionModal(${study.id})" style="color: #c2410c; border-color: rgba(234, 88, 12, 0.3); background: rgba(254, 243, 199, 0.6);">
+                        <button type="button" class="btn-action warning" data-tooltip="${t('Diagnosticar errores de sincronización CM360 o vincular la hoja de Google Sheets.')}" data-tooltip-title="${t('Resolver problema')}" data-tooltip-icon="build" onclick="openResolutionModal(${study.id})" style="color: #c2410c; border-color: rgba(234, 88, 12, 0.3); background: rgba(254, 243, 199, 0.6);">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">build</span>
                         </button>
                         ` : ''}
-                        <button type="button" class="btn-action" data-tooltip="Asignar acceso a otro usuario del mercado para que pueda ver el Brandlift en su dashboard y gestionar hotspots pendientes." data-tooltip-title="Seguimiento de campaña" data-tooltip-icon="person_add" onclick="openAssignModal(${study.id})" style="${assignedList.length > 0 ? 'border-color: rgba(14, 165, 233, 0.45); background: rgba(14, 165, 233, 0.1); color: #0284c7;' : ''}">
+                        <button type="button" class="btn-action" data-tooltip="${t('Asignar acceso a otro usuario del mercado para que pueda ver el Brandlift en su dashboard y gestionar hotspots pendientes.')}" data-tooltip-title="${t('Seguimiento de campaña')}" data-tooltip-icon="person_add" onclick="openAssignModal(${study.id})" style="${assignedList.length > 0 ? 'border-color: rgba(14, 165, 233, 0.45); background: rgba(14, 165, 233, 0.1); color: #0284c7;' : ''}">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">person_add</span>
                         </button>
-                        <button type="button" class="btn-action" data-tooltip="Enviar por correo electrónico el archivo Excel con los tags de tráfico y el enlace a la hoja de Google Sheets." data-tooltip-title="Enviar tags por correo" data-tooltip-icon="mail" onclick="openSendTagsModal(${study.id})">
+                        <button type="button" class="btn-action" data-tooltip="${t('Enviar por correo electrónico el archivo Excel con los tags de tráfico y el enlace a la hoja de Google Sheets.')}" data-tooltip-title="${t('Enviar tags por correo')}" data-tooltip-icon="mail" onclick="openSendTagsModal(${study.id})">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">mail</span>
                         </button>
-                        <a href="/preview/${study.liquid_id || study.id}" target="_blank" class="btn-action" data-tooltip="Abrir el simulador interactivo de sitio web para previsualizar y probar los anuncios en vivo." data-tooltip-title="Vista previa pública" data-tooltip-icon="visibility">
+                        <a href="/preview/${study.liquid_id || study.id}" target="_blank" class="btn-action" data-tooltip="${t('Abrir el simulador interactivo de sitio web para previsualizar y probar los anuncios en vivo.')}" data-tooltip-title="${t('Vista previa pública')}" data-tooltip-icon="visibility">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">visibility</span>
                         </a>
-                        <a href="/brandlift?edit_id=${study.liquid_id || study.id}" class="btn-action" data-tooltip="Abrir el configurador para modificar preguntas, respuestas, creativos o segmentación." data-tooltip-title="Editar brandlift" data-tooltip-icon="edit">
+                        <a href="/brandlift?edit_id=${study.liquid_id || study.id}" class="btn-action" data-tooltip="${t('Abrir el configurador para modificar preguntas, respuestas, creativos o segmentación.')}" data-tooltip-title="${t('Editar brandlift')}" data-tooltip-icon="edit">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">edit</span>
                         </a>
-                        <button type="button" class="btn-action danger" data-tooltip="Eliminar permanentemente este Brandlift y su hoja de Google Sheets vinculada." data-tooltip-title="Eliminar brandlift" data-tooltip-icon="delete" onclick="deleteStudy(${study.id})">
+                        <button type="button" class="btn-action danger" data-tooltip="${t('Eliminar permanentemente este Brandlift y su hoja de Google Sheets vinculada.')}" data-tooltip-title="${t('Eliminar brandlift')}" data-tooltip-icon="delete" onclick="deleteStudy(${study.id})">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">delete</span>
                         </button>
                     </div>
@@ -353,7 +354,7 @@ function renderPagination(paginatedData) {
     }
 
     bar.style.display = 'flex';
-    info.textContent = `Mostrando ${paginatedData.from}–${paginatedData.to} de ${paginatedData.total}`;
+    info.textContent = t('Mostrando :from–:to de :total', { from: paginatedData.from, to: paginatedData.to, total: paginatedData.total });
 
     buttons.innerHTML = '';
 
@@ -398,7 +399,7 @@ async function openHistory(studyId) {
     const modal = $('#history-modal');
     const body = $('#history-modal-body');
 
-    body.innerHTML = '<div style="text-align:center;padding:40px;"><div style="font-size:24px;margin-bottom:12px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span></div><p style="color:var(--text-muted)">Cargando historial...</p></div>';
+    body.innerHTML = '<div style="text-align:center;padding:40px;"><div style="font-size:24px;margin-bottom:12px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span></div><p style="color:var(--text-muted)">' + t('Cargando historial...') + '</p></div>';
     modal.classList.add('active');
 
     try {
@@ -407,7 +408,7 @@ async function openHistory(studyId) {
         const logs = data.study.edit_logs || [];
 
         if (logs.length === 0) {
-            body.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">No se han ejecutado cambios para este creativo.</div>';
+            body.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted)">' + t('No se han ejecutado cambios para este creativo.') + '</div>';
             return;
         }
 
@@ -415,15 +416,15 @@ async function openHistory(studyId) {
 
         logs.forEach(log => {
             const date = new Date(log.created_at);
-            const dateStr = date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-            const userName = log.user ? log.user.name : 'Desconocido';
+            const dateStr = date.toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            const userName = log.user ? log.user.name : t('Desconocido');
 
             let details = '';
             if (log.changes_made && log.changes_made.old_questions && log.changes_made.new_questions) {
                 details = `<div style="font-size: 12px; margin-top: 5px; color: var(--text-secondary); background: rgba(0,0,0,0.02); padding: 8px; border-radius: 4px;">
-                    <strong>Antes:</strong> ${log.changes_made.old_questions.length} preguntas<br>
-                    <strong>Después:</strong> ${log.changes_made.new_questions.length} preguntas<br>
-                    (Revisar base de datos para detalle completo de preguntas y respuestas)
+                    <strong>${t('Antes:')}</strong> ${t(':count preguntas', { count: log.changes_made.old_questions.length })}<br>
+                    <strong>${t('Después:')}</strong> ${t(':count preguntas', { count: log.changes_made.new_questions.length })}<br>
+                    ${t('(Revisar base de datos para detalle completo de preguntas y respuestas)')}
                 </div>`;
             }
 
@@ -433,7 +434,7 @@ async function openHistory(studyId) {
                         <strong style="color: var(--wpp-navy); font-size: 14px;">${escapeHtml(userName)}</strong>
                         <span style="font-size: 11px; color: var(--text-muted);">${dateStr}</span>
                     </div>
-                    <div style="font-size: 13px; color: var(--text-primary);">Editó las preguntas del Brandlift</div>
+                    <div style="font-size: 13px; color: var(--text-primary);">${t('Editó las preguntas del Brandlift')}</div>
                     ${details}
                 </div>
             `;
@@ -443,7 +444,7 @@ async function openHistory(studyId) {
         body.innerHTML = html;
     } catch (e) {
         console.error('Error in openHistory:', e);
-        body.innerHTML = '<div style="text-align:center;padding:40px;color:#ef4444;display:flex;align-items:center;justify-content:center;gap:6px;"><span translate="no" class="material-symbols-outlined notranslate">error</span> Error al cargar el historial</div>';
+        body.innerHTML = '<div style="text-align:center;padding:40px;color:#ef4444;display:flex;align-items:center;justify-content:center;gap:6px;"><span translate="no" class="material-symbols-outlined notranslate">error</span> ' + t('Error al cargar el historial') + '</div>';
     }
 }
 
@@ -463,7 +464,7 @@ async function openDetail(id) {
     const modal = $('#detail-modal');
     const body = $('#modal-body');
 
-    body.innerHTML = '<div style="text-align:center;padding:40px;"><div style="font-size:24px;margin-bottom:12px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span></div><p style="color:var(--text-muted)">Cargando información guardada...</p></div>';
+    body.innerHTML = '<div style="text-align:center;padding:40px;"><div style="font-size:24px;margin-bottom:12px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span></div><p style="color:var(--text-muted)">' + t('Cargando información guardada...') + '</p></div>';
     modal.classList.add('active');
 
     try {
@@ -489,14 +490,14 @@ async function openDetail(id) {
 
         // Fechas
         const createdDate = new Date(s.created_at);
-        const createdDateStr = createdDate.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
-        const createdTimeStr = createdDate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const createdDateStr = createdDate.toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: 'short', year: 'numeric' });
+        const createdTimeStr = createdDate.toLocaleTimeString(DATE_LOCALE, { hour: '2-digit', minute: '2-digit' });
 
-        const monthNamesFull = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-        let endDateStr = 'Sin fecha fin';
+        const monthNamesFull = [t('enero'), t('febrero'), t('marzo'), t('abril'), t('mayo'), t('junio'), t('julio'), t('agosto'), t('septiembre'), t('octubre'), t('noviembre'), t('diciembre')];
+        let endDateStr = t('Sin fecha fin');
         let vigenciaBadge = '';
         if (s.status === 'inactive') {
-            vigenciaBadge = `<span class="status-indicator inactive"><span class="status-dot"></span>Desactivado</span>`;
+            vigenciaBadge = `<span class="status-indicator inactive"><span class="status-dot"></span>${t('Desactivado')}</span>`;
         } else if (s.status === 'error' || errorInfo) {
             vigenciaBadge = `<span class="status-indicator error" data-tooltip="${escapeHtml(errorInfo.full)}" data-tooltip-title="${escapeHtml(errorInfo.short)}"><span class="status-dot"></span>${escapeHtml(errorInfo.short)}</span>`;
         } else if (s.end_date) {
@@ -504,21 +505,21 @@ async function openDetail(id) {
             const y = parseInt(parts[0]);
             const m = parseInt(parts[1]);
             const d = parseInt(parts[2]);
-            endDateStr = `${d} de ${monthNamesFull[m - 1]} de ${y}`;
+            endDateStr = t(':day de :month de :year', { day: d, month: monthNamesFull[m - 1], year: y });
             const today = new Date();
             today.setHours(0, 0, 0, 0);
             const endD = new Date(y, m - 1, d);
             if (endD >= today) {
-                vigenciaBadge = `<span class="status-indicator active"><span class="status-dot"></span>Activo</span>`;
+                vigenciaBadge = `<span class="status-indicator active"><span class="status-dot"></span>${t('Activo')}</span>`;
             } else {
-                vigenciaBadge = `<span class="status-indicator finished"><span class="status-dot"></span>Finalizado</span>`;
+                vigenciaBadge = `<span class="status-indicator finished"><span class="status-dot"></span>${t('Finalizado')}</span>`;
             }
         } else {
-            vigenciaBadge = `<span class="status-indicator active"><span class="status-dot"></span>Activo</span>`;
+            vigenciaBadge = `<span class="status-indicator active"><span class="status-dot"></span>${t('Activo')}</span>`;
         }
 
         // Audiencias
-        let audiencesHtml = '<span style="color:var(--text-muted);font-size:12px;">General</span>';
+        let audiencesHtml = '<span style="color:var(--text-muted);font-size:12px;">' + t('General') + '</span>';
         if (Array.isArray(s.audiences) && s.audiences.length > 0) {
             audiencesHtml = `<div class="pill-list">${s.audiences.map(a => `<span class="pill-tag">${escapeHtml(a)}</span>`).join('')}</div>`;
         }
@@ -530,14 +531,14 @@ async function openDetail(id) {
         }
 
         // Google Sheets
-        let sheetHtml = '<span style="color:var(--text-muted);font-size:12px;">No configurada</span>';
+        let sheetHtml = '<span style="color:var(--text-muted);font-size:12px;">' + t('No configurada') + '</span>';
         if (s.sheet_id) {
             const shortSheetId = s.sheet_id.length > 18 ? s.sheet_id.substring(0, 14) + '...' : s.sheet_id;
             sheetHtml = `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                     <a href="https://docs.google.com/spreadsheets/d/${escapeHtml(s.sheet_id)}" target="_blank" rel="noopener noreferrer" style="color:#15803d;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;color:#16a34a;">table_chart</span>
-                        <span>Google Sheet (Respuestas)</span>
+                        <span>${t('Google Sheet (Respuestas)')}</span>
                         <span translate="no" class="material-symbols-outlined notranslate" style="font-size:13px;opacity:0.6;">open_in_new</span>
                     </a>
                     <span style="font-size:11px;color:var(--text-muted);font-family:monospace;" title="${escapeHtml(s.sheet_id)}">${escapeHtml(shortSheetId)}</span>
@@ -555,7 +556,7 @@ async function openDetail(id) {
 
         const hasCm360 = s.cm360_pushed || s.cm360_campaign_id || s.cm360_advertiser_id || s.cm360_profile_id;
         if (hasCm360) {
-            const pushedDate = s.cm360_pushed_at ? new Date(s.cm360_pushed_at).toLocaleString('es-ES') : (s.cm360_pushed ? 'Sincronizado' : 'Pendiente');
+            const pushedDate = s.cm360_pushed_at ? new Date(s.cm360_pushed_at).toLocaleString(DATE_LOCALE) : (s.cm360_pushed ? t('Sincronizado') : t('Pendiente'));
             cm360Html = `
                 <div class="detail-cm360-bar">
                     <div class="detail-cm360-title">
@@ -576,7 +577,7 @@ async function openDetail(id) {
                             <span class="cm-val">${s.cm360_site_id ? escapeHtml(String(s.cm360_site_id)) : '—'}</span>
                         </div>
                         <div class="detail-cm360-item">
-                            <span class="cm-lbl">Estado:</span>
+                            <span class="cm-lbl">${t('Estado:')}</span>
                             <span class="cm-val">${pushedDate}</span>
                         </div>
                     </div>
@@ -599,11 +600,11 @@ async function openDetail(id) {
                 return `
                     <div class="question-card">
                         <div class="question-header">
-                            <span class="q-badge">P${q.question_number || (idx + 1)}</span>
+                            <span class="q-badge">${t('P:n', { n: q.question_number || (idx + 1) })}</span>
                             <div class="q-title">${escapeHtml(q.question_text)}</div>
                         </div>
                         <div class="q-answers-list">
-                            ${answersHtml || '<span style="color:var(--text-muted);font-size:11px;">Sin opciones</span>'}
+                            ${answersHtml || '<span style="color:var(--text-muted);font-size:11px;">' + t('Sin opciones') + '</span>'}
                         </div>
                     </div>
                 `;
@@ -618,11 +619,11 @@ async function openDetail(id) {
                 <div class="detail-audit-alert">
                     <div class="detail-audit-msg">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                        <span><strong>Audit:</strong> Recuerda retirar el evento de click después de pasar el proceso de auditoría</span>
+                        <span><strong>Audit:</strong> ${t('Recuerda retirar el evento de click después de pasar el proceso de auditoría')}</span>
                     </div>
                     <button style="background-color: var(--wpp-navy); color: white; border: none; padding: 6px 12px; font-size: 11.5px; font-weight: 600; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s ease; white-space: nowrap;" onclick="removeClickEvent(${s.id})">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></svg>
-                        Retirar redirección de click
+                        ${t('Retirar redirección de click')}
                     </button>
                 </div>
             `;
@@ -641,16 +642,16 @@ async function openDetail(id) {
                     <div class="detail-preview-header">
                         <h4>
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px; color: var(--wpp-navy);">visibility</span>
-                            Vista previa
+                            ${t('Vista previa')}
                         </h4>
                         <div class="preview-actions">
                             <button type="button" class="btn-detail-action btn-restart-preview" onclick="const f=document.querySelector('#dash-preview-frame iframe'); if(f){const src=f.srcdoc; f.srcdoc=''; setTimeout(()=>f.srcdoc=src,10);} this.style.display='none';" style="display: none; font-size: 11px; padding: 4px 9px; background: transparent; border: 1px solid var(--border-input); color: var(--text-secondary);">
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                Reiniciar
+                                ${t('Reiniciar')}
                             </button>
-                            <a href="${previewUrl}" target="_blank" title="Ver en simulador de sitio web" class="btn-detail-action" style="font-size: 11px; padding: 4px 9px; background: transparent; border: 1px solid var(--border-input); color: var(--text-secondary);">
+                            <a href="${previewUrl}" target="_blank" title="${t('Ver en simulador de sitio web')}" class="btn-detail-action" style="font-size: 11px; padding: 4px 9px; background: transparent; border: 1px solid var(--border-input); color: var(--text-secondary);">
                                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                Simulador
+                                ${t('Simulador')}
                             </a>
                         </div>
                     </div>
@@ -665,15 +666,15 @@ async function openDetail(id) {
                     <div class="detail-preview-header">
                         <h4>
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px; color: var(--wpp-navy);">visibility</span>
-                            Vista previa
+                            ${t('Vista previa')}
                         </h4>
                         <a href="${previewUrl}" target="_blank" class="btn-detail-action" style="font-size: 11px; padding: 4px 9px; background: transparent; border: 1px solid var(--border-input); color: var(--text-secondary);">
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                            Simulador
+                            ${t('Simulador')}
                         </a>
                     </div>
                     <div class="preview-stage" id="dash-preview-frame" style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 12px; min-height: 200px;">
-                        <span>El banner interactivo se genera al guardar el estudio. Puedes abrir el simulador para visualizar la experiencia.</span>
+                        <span>${t('El banner interactivo se genera al guardar el estudio. Puedes abrir el simulador para visualizar la experiencia.')}</span>
                     </div>
                 </div>
             `;
@@ -720,46 +721,46 @@ async function openDetail(id) {
                 data-market="${escapeHtml(s.market || '')}"
                 data-client="${escapeHtml(s.client_name || '')}"
                 data-campaign="${escapeHtml(s.campaign_name || '')}"
-                data-tooltip="Descargar archivo Excel (.xlsx) con los tags de tráfico generados para Campaign Manager 360."
-                data-tooltip-title="Descargar tags"
+                data-tooltip="${t('Descargar archivo Excel (.xlsx) con los tags de tráfico generados para Campaign Manager 360.')}"
+                data-tooltip-title="${t('Descargar tags')}"
                 data-tooltip-icon="download"
                 style="width: 100%; padding: 10px 16px; font-size: 13px; font-weight: 700; background: var(--wpp-navy); color: var(--wpp-lime); border: none; border-radius: var(--radius-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(0, 0, 80, 0.12); transition: all 0.2s ease;">
                 <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px;">download</span>
-                <span>Descargar tags</span>
+                <span>${t('Descargar tags')}</span>
             </button>
         `;
 
         const editBtnHtml = `
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <a href="/brandlift?edit_id=${s.liquid_id || s.id}" class="btn-detail-action" data-tooltip="Abrir el configurador para modificar preguntas, respuestas, creativos o segmentación." data-tooltip-title="Editar brandlift" data-tooltip-icon="edit" style="background: var(--wpp-navy); color: #ffffff; border: none; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px; border-radius: var(--radius-md);">
+                <a href="/brandlift?edit_id=${s.liquid_id || s.id}" class="btn-detail-action" data-tooltip="${t('Abrir el configurador para modificar preguntas, respuestas, creativos o segmentación.')}" data-tooltip-title="${t('Editar brandlift')}" data-tooltip-icon="edit" style="background: var(--wpp-navy); color: #ffffff; border: none; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px; border-radius: var(--radius-md);">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">edit</span>
-                    Editar
+                    ${t('Editar')}
                 </a>
-                <button type="button" onclick="openAssignModal(${s.id})" class="btn-detail-action" data-tooltip="Asignar acceso a otro usuario del mercado para que pueda ver el Brandlift en su dashboard y gestionar hotspots pendientes." data-tooltip-title="Seguimiento de campaña" data-tooltip-icon="person_add" style="background: rgba(14, 165, 233, 0.1); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.3); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-md); font-size: 12.5px;">
+                <button type="button" onclick="openAssignModal(${s.id})" class="btn-detail-action" data-tooltip="${t('Asignar acceso a otro usuario del mercado para que pueda ver el Brandlift en su dashboard y gestionar hotspots pendientes.')}" data-tooltip-title="${t('Seguimiento de campaña')}" data-tooltip-icon="person_add" style="background: rgba(14, 165, 233, 0.1); color: #0369a1; border: 1px solid rgba(14, 165, 233, 0.3); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--radius-md); font-size: 12.5px;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">person_add</span>
-                    Seguimiento de campaña
+                    ${t('Seguimiento de campaña')}
                 </button>
             </div>
         `;
 
         const assignedUsersDetailHtml = (Array.isArray(s.assigned_users_info) && s.assigned_users_info.length > 0)
             ? `<div class="pill-list">${s.assigned_users_info.map(u => `<span class="pill-tag" style="background:rgba(14,165,233,0.1);color:#0369a1;border:1px solid rgba(14,165,233,0.25);" title="${escapeHtml(u.email || '')}">${escapeHtml(u.name)}</span>`).join('')}</div>`
-            : `<span style="color:var(--text-muted);font-size:12px;">Sin personas asignadas</span>`;
+            : `<span style="color:var(--text-muted);font-size:12px;">${t('Sin personas asignadas')}</span>`;
 
         // Audit Logs History Timeline
         let auditLogHtml = '';
         if (s.edit_logs && s.edit_logs.length > 0) {
             const logsList = s.edit_logs.map(log => {
                 const logDate = new Date(log.created_at);
-                const logDateStr = logDate.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const userName = (log.user && log.user.name) || (log.changes_made && log.changes_made.user_name) || 'Usuario';
-                const action = log.changes_made ? (log.changes_made.action || 'Modificación') : 'Modificación';
-                const desc = log.changes_made ? (log.changes_made.description || 'Cambios guardados') : 'Modificación registrada';
+                const logDateStr = logDate.toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const userName = (log.user && log.user.name) || (log.changes_made && log.changes_made.user_name) || t('Usuario');
+                const action = log.changes_made ? (log.changes_made.action || t('Modificación')) : t('Modificación');
+                const desc = log.changes_made ? (log.changes_made.description || t('Cambios guardados')) : t('Modificación registrada');
 
-                let actionBadge = `<span style="background:rgba(3,105,161,0.12);color:#0369a1;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">Modificación</span>`;
-                if (action === 'created') actionBadge = `<span style="background:rgba(22,163,74,0.12);color:#15803d;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">Creación</span>`;
-                if (action === 'send_tags') actionBadge = `<span style="background:rgba(217,119,6,0.12);color:#b45309;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">Tags enviados</span>`;
-                if (action === 'assign_users') actionBadge = `<span style="background:rgba(14,165,233,0.14);color:#0284c7;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">Seguimiento</span>`;
+                let actionBadge = `<span style="background:rgba(3,105,161,0.12);color:#0369a1;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">${t('Modificación')}</span>`;
+                if (action === 'created') actionBadge = `<span style="background:rgba(22,163,74,0.12);color:#15803d;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">${t('Creación')}</span>`;
+                if (action === 'send_tags') actionBadge = `<span style="background:rgba(217,119,6,0.12);color:#b45309;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">${t('Tags enviados')}</span>`;
+                if (action === 'assign_users') actionBadge = `<span style="background:rgba(14,165,233,0.14);color:#0284c7;font-size:10.5px;padding:2px 6px;border-radius:4px;font-weight:600;">${t('Seguimiento')}</span>`;
 
                 return `
                     <div style="padding: 8px 12px; background: var(--bg-secondary); border-radius: var(--radius-sm); border: 1px solid var(--border-input); font-size: 12px;">
@@ -779,7 +780,7 @@ async function openDetail(id) {
                 <div class="detail-questions-section" style="margin-top: 16px;">
                     <h4 class="detail-section-title">
                         <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">history</span>
-                        Historial y log de auditoría (${s.edit_logs.length})
+                        ${t('Historial y log de auditoría (:count)', { count: s.edit_logs.length })}
                     </h4>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
                         ${logsList}
@@ -798,7 +799,7 @@ async function openDetail(id) {
                     <div class="detail-summary-card">
                         <div class="detail-summary-top">
                             <div class="detail-summary-title-group">
-                                <span class="detail-summary-label">Campaña</span>
+                                <span class="detail-summary-label">${t('Campaña')}</span>
                                 <span class="detail-summary-name">${escapeHtml(s.campaign_name)}</span>
                             </div>
                             <div class="detail-summary-badges">
@@ -809,31 +810,31 @@ async function openDetail(id) {
 
                         <div class="detail-meta-grid">
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">Anunciante / Cliente</span>
+                                <span class="meta-lbl">${t('Anunciante / Cliente')}</span>
                                 <span class="meta-val">${escapeHtml(s.client_name || '—')}</span>
                             </div>
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">Finaliza</span>
+                                <span class="meta-lbl">${t('Finaliza')}</span>
                                 <span class="meta-val">${endDateStr}</span>
                             </div>
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">Creado el</span>
+                                <span class="meta-lbl">${t('Creado el')}</span>
                                 <span class="meta-val">${createdDateStr} <span style="color:var(--text-muted);font-size:11px;">(${createdTimeStr})</span></span>
                             </div>
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">Objetivo de campaña</span>
+                                <span class="meta-lbl">${t('Objetivo de campaña')}</span>
                                 <span class="meta-val">${escapeHtml(s.campaign_objective || '—')}</span>
                             </div>
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">Responsable</span>
-                                <span class="meta-val">${escapeHtml(s.creator_name || 'Equipo del mercado')}</span>
+                                <span class="meta-lbl">${t('Responsable')}</span>
+                                <span class="meta-val">${escapeHtml(s.creator_name || t('Equipo del mercado'))}</span>
                             </div>
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">En seguimiento</span>
+                                <span class="meta-lbl">${t('En seguimiento')}</span>
                                 <div class="meta-val">${assignedUsersDetailHtml}</div>
                             </div>
                             <div class="detail-meta-cell">
-                                <span class="meta-lbl">DSPs / Plataformas</span>
+                                <span class="meta-lbl">${t('DSPs / Plataformas')}</span>
                                 <div class="meta-val">${dpsHtml}</div>
                             </div>
                         </div>
@@ -844,10 +845,10 @@ async function openDetail(id) {
                     <div class="detail-questions-section">
                         <h4 class="detail-section-title">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            Preguntas y Respuestas (${s.questions ? s.questions.length : 0})
+                            ${t('Preguntas y Respuestas (:count)', { count: s.questions ? s.questions.length : 0 })}
                         </h4>
                         <div class="questions-grid">
-                            ${questionsHtml || '<p style="color:var(--text-muted);font-size:12px;margin:0;">Sin preguntas registradas</p>'}
+                            ${questionsHtml || '<p style="color:var(--text-muted);font-size:12px;margin:0;">' + t('Sin preguntas registradas') + '</p>'}
                         </div>
                     </div>
 
@@ -867,7 +868,7 @@ async function openDetail(id) {
         `;
     } catch (e) {
         console.error('Error in openDetail:', e);
-        body.innerHTML = '<div style="text-align:center;padding:40px;color:#ef4444;display:flex;align-items:center;justify-content:center;gap:6px;"><span translate="no" class="material-symbols-outlined notranslate">error</span> Error al cargar los detalles</div>';
+        body.innerHTML = '<div style="text-align:center;padding:40px;color:#ef4444;display:flex;align-items:center;justify-content:center;gap:6px;"><span translate="no" class="material-symbols-outlined notranslate">error</span> ' + t('Error al cargar los detalles') + '</div>';
     }
 }
 
@@ -905,7 +906,7 @@ async function openAssignModal(studyId) {
     body.innerHTML = `
         <div style="text-align:center;padding:36px 20px;">
             <span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.2s linear infinite; color: var(--wpp-navy);">progress_activity</span>
-            <p style="color:var(--text-muted);font-size:13px;margin-top:10px;">Cargando perfiles disponibles del país...</p>
+            <p style="color:var(--text-muted);font-size:13px;margin-top:10px;">${t('Cargando perfiles disponibles del país...')}</p>
         </div>
     `;
     modal.classList.add('active');
@@ -918,7 +919,7 @@ async function openAssignModal(studyId) {
             body.innerHTML = `
                 <div style="text-align:center;padding:30px;color:#ef4444;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px;">error</span>
-                    <p style="margin-top:8px;font-size:13px;">${escapeHtml(data.message || 'No se pudieron cargar los usuarios disponibles.')}</p>
+                    <p style="margin-top:8px;font-size:13px;">${escapeHtml(data.message || t('No se pudieron cargar los usuarios disponibles.'))}</p>
                 </div>
             `;
             return;
@@ -940,7 +941,7 @@ async function openAssignModal(studyId) {
         body.innerHTML = `
             <div style="text-align:center;padding:30px;color:#ef4444;">
                 <span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px;">error</span>
-                <p style="margin-top:8px;font-size:13px;">Error de conexión al consultar perfiles disponibles.</p>
+                <p style="margin-top:8px;font-size:13px;">${t('Error de conexión al consultar perfiles disponibles.')}</p>
             </div>
         `;
     }
@@ -955,16 +956,16 @@ function renderAssignModalContent() {
         <div style="background: rgba(14, 165, 233, 0.07); border: 1px solid rgba(14, 165, 233, 0.22); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px;">
             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 20px; color: #0284c7; flex-shrink: 0; margin-top: 1px;">group_add</span>
             <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.45;">
-                <strong style="color: var(--text-primary); display: block; margin-bottom: 2px;">Seguimiento de campaña</strong>
-                Asigna acceso a otro usuario para que pueda visualizar este Brandlift desde su dashboard, dar seguimiento y gestionar los hotspots pendientes.
+                <strong style="color: var(--text-primary); display: block; margin-bottom: 2px;">${t('Seguimiento de campaña')}</strong>
+                ${t('Asigna acceso a otro usuario para que pueda visualizar este Brandlift desde su dashboard, dar seguimiento y gestionar los hotspots pendientes.')}
             </div>
         </div>
 
         <div style="background: var(--bg-secondary); border: 1px solid var(--border-input); border-radius: var(--radius-md); padding: 11px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
             <div style="min-width: 0; flex: 1;">
-                <div style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Campaña</div>
+                <div style="font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">${t('Campaña')}</div>
                 <div style="font-size: 13.5px; font-weight: 700; color: var(--wpp-navy); word-break: break-all;">${escapeHtml(state.campaignName)}</div>
-                ${state.creatorName ? `<div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">Responsable: <strong style="color: var(--text-secondary);">${escapeHtml(state.creatorName)}</strong></div>` : ''}
+                ${state.creatorName ? `<div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">${t('Responsable:')} <strong style="color: var(--text-secondary);">${escapeHtml(state.creatorName)}</strong></div>` : ''}
             </div>
             <span style="background: var(--wpp-navy); color: var(--wpp-lime); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;">
                 ${escapeHtml(state.marketName)} (${escapeHtml(state.market)})
@@ -972,7 +973,7 @@ function renderAssignModalContent() {
         </div>
 
         <div style="margin-bottom: 10px; position: relative;">
-            <input type="text" id="assign-users-search" class="filter-input" placeholder="Buscar perfil por nombre o correo..." oninput="filterAssignUsersList(this.value)" style="width: 100%; font-size: 12.5px; padding: 8px 12px 8px 34px; border-radius: var(--radius-sm); box-sizing: border-box;">
+            <input type="text" id="assign-users-search" class="filter-input" placeholder="${t('Buscar perfil por nombre o correo...')}" oninput="filterAssignUsersList(this.value)" style="width: 100%; font-size: 12.5px; padding: 8px 12px 8px 34px; border-radius: var(--radius-sm); box-sizing: border-box;">
             <span translate="no" class="material-symbols-outlined notranslate" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 17px; color: var(--text-muted); pointer-events: none;">search</span>
         </div>
 
@@ -985,11 +986,11 @@ function renderAssignModalContent() {
             <span id="assign-users-counter" style="font-size: 12px; color: var(--text-muted); font-weight: 600;"></span>
             <div style="display: flex; gap: 8px;">
                 <button type="button" onclick="closeAssignModal()" style="padding: 9px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); background: transparent; color: var(--text-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer;">
-                    Cancelar
+                    ${t('Cancelar')}
                 </button>
                 <button type="button" id="btn-save-assign-users" onclick="submitAssignUsers()" style="padding: 9px 18px; border-radius: var(--radius-sm); border: none; background: var(--wpp-navy); color: var(--wpp-lime); font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">check_circle</span>
-                    <span>Guardar seguimiento</span>
+                    <span>${t('Guardar seguimiento')}</span>
                 </button>
             </div>
         </div>
@@ -1013,14 +1014,14 @@ function filterAssignUsersList(query = '') {
     if (counterEl) {
         const count = state.selectedIds.size;
         counterEl.textContent = count === 0
-            ? 'Ningún usuario seleccionado'
-            : `${count} usuario${count === 1 ? '' : 's'} seleccionado${count === 1 ? '' : 's'}`;
+            ? t('Ningún usuario seleccionado')
+            : (count === 1 ? t(':count usuario seleccionado', { count }) : t(':count usuarios seleccionados', { count }));
     }
 
     if (filtered.length === 0) {
         listEl.innerHTML = `
             <div style="text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 12.5px;">
-                No se encontraron perfiles disponibles para ${escapeHtml(state.marketName)} (${escapeHtml(state.market)}).
+                ${t('No se encontraron perfiles disponibles para :market (:code).', { market: escapeHtml(state.marketName), code: escapeHtml(state.market) })}
             </div>
         `;
         return;
@@ -1028,8 +1029,8 @@ function filterAssignUsersList(query = '') {
 
     listEl.innerHTML = filtered.map(u => {
         const checked = state.selectedIds.has(Number(u.id));
-        const roleLabel = (u.role === 'admin') ? 'Admin' : ((u.role === 'diseñador' || u.role === 'disenador') ? 'Diseñador' : 'Local');
-        const marketsText = Array.isArray(u.markets) && u.markets.length > 0 ? u.markets.join(', ') : 'Global';
+        const roleLabel = (u.role === 'admin') ? t('Admin') : ((u.role === 'diseñador' || u.role === 'disenador') ? t('Diseñador') : t('Local'));
+        const marketsText = Array.isArray(u.markets) && u.markets.length > 0 ? u.markets.join(', ') : t('Global');
 
         return `
             <label onclick="toggleAssignUserSelection(${u.id}, event)" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid ${checked ? 'rgba(14, 165, 233, 0.45)' : 'transparent'}; background: ${checked ? 'rgba(14, 165, 233, 0.08)' : 'var(--bg-secondary)'}; cursor: pointer; transition: all 0.15s ease;">
@@ -1081,7 +1082,7 @@ async function submitAssignUsers() {
     const feedback = $('#assign-users-feedback');
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px; animation: spin 1s linear infinite;">progress_activity</span><span>Guardando...</span>`;
+        btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px; animation: spin 1s linear infinite;">progress_activity</span><span>${t('Guardando...')}</span>`;
     }
     if (feedback) feedback.innerHTML = '';
 
@@ -1101,7 +1102,7 @@ async function submitAssignUsers() {
         const data = await res.json();
 
         if (res.ok && data.success) {
-            showToast(data.message || 'Seguimiento actualizado correctamente');
+            showToast(data.message || t('Seguimiento actualizado correctamente'));
             closeAssignModal();
             fetchHistory(currentPage);
             if ($('#detail-modal')?.classList.contains('active') && window.currentDetailStudy?.id == state.studyId) {
@@ -1111,13 +1112,13 @@ async function submitAssignUsers() {
             if (feedback) {
                 feedback.innerHTML = `
                     <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 9px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
-                        ${escapeHtml(data.message || 'Error al guardar la asignación.')}
+                        ${escapeHtml(data.message || t('Error al guardar la asignación.'))}
                     </div>
                 `;
             }
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">check_circle</span><span>Guardar seguimiento</span>`;
+                btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">check_circle</span><span>${t('Guardar seguimiento')}</span>`;
             }
         }
     } catch (err) {
@@ -1125,13 +1126,13 @@ async function submitAssignUsers() {
         if (feedback) {
             feedback.innerHTML = `
                 <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 9px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
-                    Error de conexión al guardar la asignación.
+                    ${t('Error de conexión al guardar la asignación.')}
                 </div>
             `;
         }
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">check_circle</span><span>Guardar seguimiento</span>`;
+            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">check_circle</span><span>${t('Guardar seguimiento')}</span>`;
         }
     }
 }
@@ -1154,7 +1155,7 @@ async function openResolutionModal(studyId) {
             <div style="font-size:24px;margin-bottom:12px;">
                 <span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span>
             </div>
-            <p style="color:var(--text-muted);font-size:13px;">Analizando estado del brandlift...</p>
+            <p style="color:var(--text-muted);font-size:13px;">${t('Analizando estado del brandlift...')}</p>
         </div>
     `;
     modal.classList.add('active');
@@ -1176,29 +1177,29 @@ async function openResolutionModal(studyId) {
                 <div style="background: var(--bg-card); border: 1px solid var(--border-input); border-radius: var(--radius-md); padding: 18px; margin-top: 14px;">
                     <h4 style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="color: #16a34a; font-size: 18px;">table_chart</span>
-                        Opción 1: Generar hoja de cálculo automática
+                        ${t('Opción 1: Generar hoja de cálculo automática')}
                     </h4>
                     <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 12px;">
-                        Crea una nueva hoja de cálculo en Google Drive en la carpeta de <strong>${escapeHtml(marketName)}</strong> basada en la plantilla estándar de respuestas.
+                        ${t('Crea una nueva hoja de cálculo en Google Drive en la carpeta de <strong>:market</strong> basada en la plantilla estándar de respuestas.', { market: escapeHtml(marketName) })}
                     </p>
                     <button type="button" id="btn-resolve-sheet" onclick="executeResolveSheet(${s.id})" style="background: #16a34a; color: white; border: none; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 15px;">add</span>
-                        <span>Generar Google Sheet ahora</span>
+                        <span>${t('Generar Google Sheet ahora')}</span>
                     </button>
 
                     <div style="margin: 18px 0 14px; border-top: 1px dashed var(--border-input);"></div>
 
                     <h4 style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="color: #0284c7; font-size: 18px;">link</span>
-                        Opción 2: Vincular hoja existente
+                        ${t('Opción 2: Vincular hoja existente')}
                     </h4>
                     <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 10px;">
-                        Si ya dispones de una hoja creada en Google Drive para esta campaña, ingresa su URL o ID:
+                        ${t('Si ya dispones de una hoja creada en Google Drive para esta campaña, ingresa su URL o ID:')}
                     </p>
                     <div style="display: flex; gap: 8px;">
                         <input type="text" id="resolve-sheet-url" class="filter-input" placeholder="https://docs.google.com/spreadsheets/d/1.../edit" style="flex: 1; font-size: 12.5px; padding: 7px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-input);">
                         <button type="button" onclick="executeLinkManualSheet(${s.id})" style="background: var(--wpp-navy); color: white; border: none; padding: 7px 14px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; cursor: pointer;">
-                            Vincular
+                            ${t('Vincular')}
                         </button>
                     </div>
                 </div>
@@ -1209,36 +1210,36 @@ async function openResolutionModal(studyId) {
                 <div style="background: var(--bg-card); border: 1px solid var(--border-input); border-radius: var(--radius-md); padding: 18px; margin-top: 14px;">
                     <h4 style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
                         <span translate="no" class="material-symbols-outlined notranslate" style="color: #0369a1; font-size: 18px;">sync</span>
-                        Sincronización con Google Campaign Manager 360
+                        ${t('Sincronización con Google Campaign Manager 360')}
                     </h4>
                     <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 12px;">
-                        Los creativos HTML están generados. Puedes reintentar la subida o ajustar los parámetros de CM360:
+                        ${t('Los creativos HTML están generados. Puedes reintentar la subida o ajustar los parámetros de CM360:')}
                     </p>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px;">
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">ID de Perfil</label>
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">${t('ID de Perfil')}</label>
                             <input type="text" id="res-cm-profile" value="${escapeHtml(s.cm360_profile_id || (String(s.market || '').toUpperCase() === 'MEX' ? '11281445' : '11193230'))}" class="filter-input" style="width: 100%; font-size: 12px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); box-sizing: border-box;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">ID de Anunciante</label>
-                            <input type="text" id="res-cm-advertiser" value="${escapeHtml(s.cm360_advertiser_id || '')}" placeholder="ID Anunciante" class="filter-input" style="width: 100%; font-size: 12px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); box-sizing: border-box;">
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">${t('ID de Anunciante')}</label>
+                            <input type="text" id="res-cm-advertiser" value="${escapeHtml(s.cm360_advertiser_id || '')}" placeholder="${t('ID Anunciante')}" class="filter-input" style="width: 100%; font-size: 12px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); box-sizing: border-box;">
                         </div>
                         <div>
-                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">ID de Sitio</label>
-                            <input type="text" id="res-cm-site" value="${escapeHtml(s.cm360_site_id || '')}" placeholder="ID Sitio" class="filter-input" style="width: 100%; font-size: 12px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); box-sizing: border-box;">
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px;">${t('ID de Sitio')}</label>
+                            <input type="text" id="res-cm-site" value="${escapeHtml(s.cm360_site_id || '')}" placeholder="${t('ID Sitio')}" class="filter-input" style="width: 100%; font-size: 12px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-input); box-sizing: border-box;">
                         </div>
                     </div>
 
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                         <button type="button" id="btn-resolve-sync" onclick="executeResolveSync(${s.id})" style="background: var(--wpp-navy); color: #ffffff; border: none; padding: 9px 18px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">cloud_upload</span>
-                            <span>Reintentar sincronización ahora</span>
+                            <span>${t('Reintentar sincronización ahora')}</span>
                         </button>
 
                         <a href="/brandlift?edit_id=${s.liquid_id || s.id}" class="btn-detail-action" style="font-size: 12px; color: var(--text-secondary); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 15px;">tune</span>
-                            <span>Abrir configurador completo</span>
+                            <span>${t('Abrir configurador completo')}</span>
                         </a>
                     </div>
                 </div>
@@ -1250,10 +1251,10 @@ async function openResolutionModal(studyId) {
             <div style="background: var(--bg-secondary); border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 14px;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;">
                     <div>
-                        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Campaña</span>
+                        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">${t('Campaña')}</span>
                         <div style="font-size: 14px; font-weight: 700; color: var(--wpp-navy); margin-top: 1px;">${escapeHtml(s.campaign_name)}</div>
                         <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">
-                            ${escapeHtml(s.client_name || 'Sin anunciante')} • ${escapeHtml(marketName)} (${escapeHtml(s.market)})
+                            ${escapeHtml(s.client_name || t('Sin anunciante'))} • ${escapeHtml(marketName)} (${escapeHtml(s.market)})
                         </div>
                     </div>
                     <span style="background: rgba(234, 88, 12, 0.12); color: #c2410c; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap;">
@@ -1267,13 +1268,13 @@ async function openResolutionModal(studyId) {
                 <div style="display: flex; align-items: flex-start; gap: 8px;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="color: #d97706; font-size: 18px; flex-shrink: 0; margin-top: 1px;">info</span>
                     <div style="font-size: 12px; color: #92400e; line-height: 1.45;">
-                        <strong style="display: block; font-size: 12.5px; margin-bottom: 2px; color: #78350f;">Diagnóstico:</strong>
+                        <strong style="display: block; font-size: 12.5px; margin-bottom: 2px; color: #78350f;">${t('Diagnóstico:')}</strong>
                         ${escapeHtml(errorInfo.full)}
                     </div>
                 </div>
                 ${s.error_message ? `
                     <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(217, 119, 6, 0.3); font-size: 11px; color: #b45309; font-family: monospace; word-break: break-all;">
-                        <strong>Detalle técnico:</strong> ${escapeHtml(s.error_message)}
+                        <strong>${t('Detalle técnico:')}</strong> ${escapeHtml(s.error_message)}
                     </div>
                 ` : ''}
             </div>
@@ -1289,7 +1290,7 @@ async function openResolutionModal(studyId) {
         body.innerHTML = `
             <div style="text-align:center;padding:30px;color:#ef4444;">
                 <span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px;">error</span>
-                <p style="margin-top:8px;">No se pudo cargar la información para resolución.</p>
+                <p style="margin-top:8px;">${t('No se pudo cargar la información para resolución.')}</p>
             </div>
         `;
     }
@@ -1305,14 +1306,14 @@ async function executeResolveSync(studyId) {
     if (!profileId || !advertiserId || !siteId) {
         feedback.innerHTML = `
             <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 14px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
-                Por favor completa los 3 identificadores de CM360 (Perfil, Anunciante y Sitio).
+                ${t('Por favor completa los 3 identificadores de CM360 (Perfil, Anunciante y Sitio).')}
             </div>
         `;
         return;
     }
 
     btn.disabled = true;
-    btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px; animation: spin 1s linear infinite;">progress_activity</span> Sincronizando con CM360...`;
+    btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px; animation: spin 1s linear infinite;">progress_activity</span> ${t('Sincronizando con CM360...')}`;
     feedback.innerHTML = '';
 
     try {
@@ -1338,8 +1339,8 @@ async function executeResolveSync(studyId) {
                     <span>${escapeHtml(data.message)}</span>
                 </div>
             `;
-            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">check</span> Sincronizado`;
-            showToast('¡Brandlift sincronizado exitosamente con CM360!');
+            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">check</span> ${t('Sincronizado')}`;
+            showToast(t('¡Brandlift sincronizado exitosamente con CM360!'));
 
             fetchHistory(currentPage);
 
@@ -1349,22 +1350,22 @@ async function executeResolveSync(studyId) {
         } else {
             feedback.innerHTML = `
                 <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px 14px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
-                    <strong>Fallo en la sincronización:</strong><br>
-                    ${escapeHtml(data.message || 'Error desconocido al comunicar con CM360')}
+                    <strong>${t('Fallo en la sincronización:')}</strong><br>
+                    ${escapeHtml(data.message || t('Error desconocido al comunicar con CM360'))}
                 </div>
             `;
             btn.disabled = false;
-            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">cloud_upload</span> Reintentar de nuevo`;
+            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">cloud_upload</span> ${t('Reintentar de nuevo')}`;
         }
     } catch (e) {
         console.error(e);
         feedback.innerHTML = `
             <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 14px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
-                Error de conexión al reintentar la sincronización.
+                ${t('Error de conexión al reintentar la sincronización.')}
             </div>
         `;
         btn.disabled = false;
-        btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">cloud_upload</span> Reintentar sincronización`;
+        btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">cloud_upload</span> ${t('Reintentar sincronización')}`;
     }
 }
 
@@ -1373,7 +1374,7 @@ async function executeResolveSheet(studyId) {
     const feedback = document.getElementById('res-feedback-slot');
 
     btn.disabled = true;
-    btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px; animation: spin 1s linear infinite;">progress_activity</span> Creando Google Sheet...`;
+    btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px; animation: spin 1s linear infinite;">progress_activity</span> ${t('Creando Google Sheet...')}`;
     feedback.innerHTML = '';
 
     try {
@@ -1394,8 +1395,8 @@ async function executeResolveSheet(studyId) {
                     <span>${escapeHtml(data.message)}</span>
                 </div>
             `;
-            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">check</span> Hoja creada`;
-            showToast('¡Hoja de cálculo generada y vinculada!');
+            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">check</span> ${t('Hoja creada')}`;
+            showToast(t('¡Hoja de cálculo generada y vinculada!'));
             fetchHistory(currentPage);
             setTimeout(() => {
                 closeResolutionModal();
@@ -1403,17 +1404,17 @@ async function executeResolveSheet(studyId) {
         } else {
             feedback.innerHTML = `
                 <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px 14px; border-radius: 6px; font-size: 12px; margin-bottom: 12px;">
-                    ${escapeHtml(data.message || 'Error al crear la hoja')}
+                    ${escapeHtml(data.message || t('Error al crear la hoja'))}
                 </div>
             `;
             btn.disabled = false;
-            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">add</span> Generar Google Sheet ahora`;
+            btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">add</span> ${t('Generar Google Sheet ahora')}`;
         }
     } catch (e) {
         console.error(e);
-        feedback.innerHTML = `<div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px; border-radius: 6px; font-size: 12px;">Error de conexión.</div>`;
+        feedback.innerHTML = `<div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 10px; border-radius: 6px; font-size: 12px;">${t('Error de conexión.')}</div>`;
         btn.disabled = false;
-        btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">add</span> Generar Google Sheet ahora`;
+        btn.innerHTML = `<span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">add</span> ${t('Generar Google Sheet ahora')}`;
     }
 }
 
@@ -1423,7 +1424,7 @@ async function executeLinkManualSheet(studyId) {
     const sheetVal = input ? input.value.trim() : '';
 
     if (!sheetVal) {
-        feedback.innerHTML = `<div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 10px;">Por favor ingresa la URL o ID de la hoja de Google Sheets.</div>`;
+        feedback.innerHTML = `<div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 10px;">${t('Por favor ingresa la URL o ID de la hoja de Google Sheets.')}</div>`;
         return;
     }
 
@@ -1445,7 +1446,7 @@ async function executeLinkManualSheet(studyId) {
                     <span>${escapeHtml(data.message)}</span>
                 </div>
             `;
-            showToast('¡Hoja vinculada exitosamente!');
+            showToast(t('¡Hoja vinculada exitosamente!'));
             fetchHistory(currentPage);
             setTimeout(() => {
                 closeResolutionModal();
@@ -1455,7 +1456,7 @@ async function executeLinkManualSheet(studyId) {
         }
     } catch (e) {
         console.error(e);
-        feedback.innerHTML = `<div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 12px;">Error al vincular.</div>`;
+        feedback.innerHTML = `<div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 12px;">${t('Error al vincular.')}</div>`;
     }
 }
 
@@ -1471,7 +1472,7 @@ function openSendTagsModal(id, campaignName = '', sheetId = '', sheetUrl = '') {
     $('#send-tags-study-id').value = id;
     $('#send-tags-campaign-title').textContent = campaignName;
     const cleanName = campaignName.replace(/[^A-Za-z0-9_\-]/g, '_');
-    $('#send-tags-attachment-name').textContent = `Tags_BrandLift_${cleanName}.xls (Formato Excel)`;
+    $('#send-tags-attachment-name').textContent = `Tags_BrandLift_${cleanName}.xls (${t('Formato Excel')})`;
 
     // Google Sheet box
     const sheetBox = $('#send-tags-sheet-box');
@@ -1482,13 +1483,13 @@ function openSendTagsModal(id, campaignName = '', sheetId = '', sheetUrl = '') {
     if (sheetBox) {
         sheetBox.style.display = 'flex';
         if (finalUrl) {
-            sheetDesc.textContent = 'El enlace directo a la hoja de Google Sheets se incluirá automáticamente en el correo.';
+            sheetDesc.textContent = t('El enlace directo a la hoja de Google Sheets se incluirá automáticamente en el correo.');
             if (sheetLink) {
                 sheetLink.href = finalUrl;
                 sheetLink.style.display = 'inline-block';
             }
         } else {
-            sheetDesc.textContent = 'Nota: Este estudio aún no tiene vinculada una hoja de respuestas de Google Sheets.';
+            sheetDesc.textContent = t('Nota: Este estudio aún no tiene vinculada una hoja de respuestas de Google Sheets.');
             if (sheetLink) {
                 sheetLink.style.display = 'none';
             }
@@ -1509,7 +1510,7 @@ function openSendTagsModal(id, campaignName = '', sheetId = '', sheetUrl = '') {
         btn.disabled = false;
         btn.style.opacity = '1';
         btn.style.cursor = 'pointer';
-        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>Enviar tags</span>';
+        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>' + t('Enviar tags') + '</span>';
     }
 
     const btnCancel = $('#btn-cancel-send-tags');
@@ -1542,10 +1543,10 @@ async function submitSendTags() {
 
     if (!emails) {
         if (errorText && errorAlert) {
-            errorText.textContent = 'Por favor ingresa al menos un correo electrónico destinatario.';
+            errorText.textContent = t('Por favor ingresa al menos un correo electrónico destinatario.');
             errorAlert.style.display = 'block';
         }
-        showToast('Por favor ingresa al menos un correo destinatario', true);
+        showToast(t('Por favor ingresa al menos un correo destinatario'), true);
         $('#send-tags-emails').focus();
         return;
     }
@@ -1560,7 +1561,7 @@ async function submitSendTags() {
         btn.disabled = true;
         btn.style.opacity = '0.6';
         btn.style.cursor = 'not-allowed';
-        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px; animation: spin 1s linear infinite;">progress_activity</span><span>Enviando tags...</span>';
+        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px; animation: spin 1s linear infinite;">progress_activity</span><span>' + t('Enviando tags...') + '</span>';
     }
     if (btnCancel) {
         btnCancel.disabled = true;
@@ -1602,7 +1603,7 @@ async function submitSendTags() {
             }
 
             if (emailsInput) emailsInput.value = '';
-            showToast(data.message || 'Tags enviados exitosamente');
+            showToast(data.message || t('Tags enviados exitosamente'));
 
             // Refrescar tabla en segundo plano
             if (typeof fetchHistory === 'function') {
@@ -1610,16 +1611,16 @@ async function submitSendTags() {
             }
         } else {
             if (errorText && errorAlert) {
-                errorText.textContent = data.message || 'Error al enviar los tags. Por favor intenta de nuevo.';
+                errorText.textContent = data.message || t('Error al enviar los tags. Por favor intenta de nuevo.');
                 errorAlert.style.display = 'block';
             }
-            showToast(data.message || 'Error al enviar tags', true);
+            showToast(data.message || t('Error al enviar tags'), true);
 
             if (btn) {
                 btn.disabled = false;
                 btn.style.opacity = '1';
                 btn.style.cursor = 'pointer';
-                btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>Reintentar envío</span>';
+                btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>' + t('Reintentar envío') + '</span>';
             }
             if (btnCancel) {
                 btnCancel.disabled = false;
@@ -1632,16 +1633,16 @@ async function submitSendTags() {
     } catch (e) {
         console.error(e);
         if (errorText && errorAlert) {
-            errorText.textContent = 'Error de conexión al enviar el correo. Por favor verifica tu red e intenta de nuevo.';
+            errorText.textContent = t('Error de conexión al enviar el correo. Por favor verifica tu red e intenta de nuevo.');
             errorAlert.style.display = 'block';
         }
-        showToast('Error de conexión al enviar el correo', true);
+        showToast(t('Error de conexión al enviar el correo'), true);
 
         if (btn) {
             btn.disabled = false;
             btn.style.opacity = '1';
             btn.style.cursor = 'pointer';
-            btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>Reintentar envío</span>';
+            btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>' + t('Reintentar envío') + '</span>';
         }
         if (btnCancel) {
             btnCancel.disabled = false;
@@ -1656,14 +1657,14 @@ async function submitSendTags() {
 // ===== REMOVE CLICK EVENT =====
 async function removeClickEvent(id, name = '') {
     if (!name) {
-        name = window.allStudies?.find(s => s.id == id)?.campaign_name || 'este brandlift';
+        name = window.allStudies?.find(s => s.id == id)?.campaign_name || t('este brandlift');
     }
-    if (!confirm(`¿Estás seguro de que deseas retirar la redirección de click para "${name}"?\n\nSi está subida a CM360, esto tardará unos segundos mientras se actualizan los creativos.`)) {
+    if (!confirm(t('¿Estás seguro de que deseas retirar la redirección de click para ":name"?\n\nSi está subida a CM360, esto tardará unos segundos mientras se actualizan los creativos.', { name }))) {
         return;
     }
 
     const modalBody = $('#modal-body');
-    modalBody.innerHTML = '<div style="text-align:center;padding:40px;"><div style="font-size:24px;margin-bottom:12px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span></div><p style="color:var(--text-muted)">Actualizando creativos en Base de Datos y CM360...</p><p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Por favor espera, no cierres esta ventana.</p></div>';
+    modalBody.innerHTML = '<div style="text-align:center;padding:40px;"><div style="font-size:24px;margin-bottom:12px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:32px; animation: spin 1.5s linear infinite; color: var(--wpp-navy);">progress_activity</span></div><p style="color:var(--text-muted)">' + t('Actualizando creativos en Base de Datos y CM360...') + '</p><p style="font-size:12px;color:var(--text-muted);margin-top:8px;">' + t('Por favor espera, no cierres esta ventana.') + '</p></div>';
 
     try {
         const res = await fetch(`/api/brandlift/history/${id}/remove-click`, {
@@ -1681,14 +1682,14 @@ async function removeClickEvent(id, name = '') {
             showToast(data.message);
             openDetail(id); // Reload modal details
         } else {
-            showToast('Completado con advertencias: ' + (data.message || 'Error desconocido'), true);
+            showToast(t('Completado con advertencias: :message', { message: data.message || t('Error desconocido') }), true);
             if (data.cm360_errors && data.cm360_errors.length > 0) {
                 console.error("CM360 Errors:", data.cm360_errors);
             }
             openDetail(id);
         }
     } catch (e) {
-        showToast('Error al retirar el evento', true);
+        showToast(t('Error al retirar el evento'), true);
         openDetail(id);
     }
 }
@@ -1696,9 +1697,9 @@ async function removeClickEvent(id, name = '') {
 // ===== DELETE BRANDLIFT STUDY =====
 window.deleteStudy = async function(id, name = '') {
     if (!name) {
-        name = window.allStudies?.find(s => s.id == id)?.campaign_name || 'este brandlift';
+        name = window.allStudies?.find(s => s.id == id)?.campaign_name || t('este brandlift');
     }
-    if (!confirm(`¿Estás seguro de que deseas eliminar el brandlift "${name}"?\n\nEsta acción también eliminará permanentemente la hoja de respuestas vinculada en Google Sheets.`)) {
+    if (!confirm(t('¿Estás seguro de que deseas eliminar el brandlift ":name"?\n\nEsta acción también eliminará permanentemente la hoja de respuestas vinculada en Google Sheets.', { name }))) {
         return;
     }
 
@@ -1715,14 +1716,14 @@ window.deleteStudy = async function(id, name = '') {
         const data = await res.json();
 
         if (res.ok && data.success) {
-            showToast(data.message || 'Brandlift eliminado correctamente');
+            showToast(data.message || t('Brandlift eliminado correctamente'));
             fetchHistory(currentPage);
         } else {
-            showToast(data.message || 'Error al eliminar el brandlift', true);
+            showToast(data.message || t('Error al eliminar el brandlift'), true);
         }
     } catch (e) {
         console.error('Error deleting study:', e);
-        showToast('Error al eliminar el brandlift', true);
+        showToast(t('Error al eliminar el brandlift'), true);
     }
 };
 
@@ -1774,7 +1775,7 @@ window.downloadTagsFromDashboard = function(btn) {
             tagsData = JSON.parse(tagsData);
         }
         if (!tagsData || tagsData.length === 0) {
-            showToast('No hay tags disponibles para descargar', true);
+            showToast(t('No hay tags disponibles para descargar'), true);
             return;
         }
 
@@ -1847,7 +1848,7 @@ window.downloadTagsFromDashboard = function(btn) {
             { wch: 90 }  // Tag
         ];
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Tags");
+        XLSX.utils.book_append_sheet(wb, ws, t('Tags'));
 
         const market = btn.getAttribute('data-market') || '';
         let client = btn.getAttribute('data-client') || '';
@@ -1861,7 +1862,7 @@ window.downloadTagsFromDashboard = function(btn) {
         XLSX.writeFile(wb, `${fileName}.xlsx`);
     } catch (e) {
         console.error(e);
-        showToast('Error al descargar tags');
+        showToast(t('Error al descargar tags'));
     }
 };
 

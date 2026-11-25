@@ -54,7 +54,7 @@ class UserController extends Controller
             Log::error('Error enviando correo de bienvenida: '.$e->getMessage());
         }
 
-        return redirect()->route('users.index')->with('success', 'Usuario creado exitosamente.');
+        return redirect()->route('users.index')->with('success', __('Usuario creado exitosamente.'));
     }
 
     public function edit(User $user)
@@ -85,7 +85,7 @@ class UserController extends Controller
             'login_token' => $user->login_token ?: Str::random(32),
         ]);
 
-        return redirect()->route('users.index')->with('success', 'Usuario actualizado exitosamente.');
+        return redirect()->route('users.index')->with('success', __('Usuario actualizado exitosamente.'));
     }
 
     public function regenerateToken(User $user)
@@ -94,17 +94,17 @@ class UserController extends Controller
             'login_token' => Str::random(32),
         ]);
 
-        return redirect()->route('users.index')->with('success', 'Token de ingreso regenerado exitosamente.');
+        return redirect()->route('users.index')->with('success', __('Token de ingreso regenerado exitosamente.'));
     }
 
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {
-            return back()->withErrors('No puedes eliminarte a ti mismo.');
+            return back()->withErrors(__('No puedes eliminarte a ti mismo.'));
         }
 
         $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'Usuario eliminado exitosamente.');
+        return redirect()->route('users.index')->with('success', __('Usuario eliminado exitosamente.'));
     }
 }

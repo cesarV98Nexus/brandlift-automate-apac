@@ -16,7 +16,7 @@ class AutomateSheetRequest extends BrandliftJsonRequest
 
     protected function failureMessage(): string
     {
-        return 'Faltan datos de mercado o campaña.';
+        return __('Faltan datos de mercado o campaña.');
     }
 
     /**

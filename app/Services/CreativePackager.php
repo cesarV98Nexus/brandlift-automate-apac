@@ -42,7 +42,7 @@ class CreativePackager
         }
 
         if ($files === []) {
-            throw new RuntimeException('El estudio no tiene creativos HTML almacenados.');
+            throw new RuntimeException(__('El estudio no tiene creativos HTML almacenados.'));
         }
 
         $path = $this->tempPath();

@@ -63,7 +63,7 @@ class BrandliftStudyController extends Controller
                     ->first();
 
                 if ($existingActiveStudy) {
-                    throw new \DomainException("DUPLICATE: Ya existe un Brand Lift activo registrado con el nombre '{$campaignNameRaw}' para este cliente y mercado.");
+                    throw new \DomainException('DUPLICATE: '.__("Ya existe un Brand Lift activo registrado con el nombre ':name' para este cliente y mercado.", ['name' => $campaignNameRaw]));
                 }
 
                 // Si ya existe un registro previo no finalizado o con error, reusarlo para evitar duplicados al reintentar
@@ -124,7 +124,7 @@ class BrandliftStudyController extends Controller
                     'user_id' => auth()->id(),
                     'changes_made' => [
                         'action' => $isNew ? 'created' : 'updated',
-                        'description' => $isNew ? 'BrandLift creado en la plataforma' : 'BrandLift actualizado',
+                        'description' => $isNew ? __('BrandLift creado en la plataforma') : __('BrandLift actualizado'),
                         'user_name' => $user?->name ?? 'Usuario',
                         'timestamp' => now()->toIso8601String(),
                     ],
@@ -135,7 +135,7 @@ class BrandliftStudyController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Brandlift guardado exitosamente.',
+                'message' => __('Brandlift guardado exitosamente.'),
                 'study_id' => $study->id,
             ]);
         } catch (\DomainException $de) {
@@ -152,7 +152,7 @@ class BrandliftStudyController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error al guardar el brandlift: '.$e->getMessage(),
+                'message' => __('Error al guardar el brandlift: :error', ['error' => $e->getMessage()]),
             ], 500);
         }
     }

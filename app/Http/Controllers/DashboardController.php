@@ -206,7 +206,7 @@ class DashboardController extends Controller
                     if (! in_array($study->market, $targetUser->assigned_markets, true)) {
                         return response()->json([
                             'success' => false,
-                            'message' => "El usuario {$targetUser->name} no pertenece al mercado de este estudio ({$study->market}).",
+                            'message' => __('El usuario :name no pertenece al mercado de este estudio (:market).', ['name' => $targetUser->name, 'market' => $study->market]),
                         ], 422);
                     }
                 }
@@ -236,8 +236,8 @@ class DashboardController extends Controller
                     'assigned_user_ids' => $requestedIds,
                     'assigned_names' => $assignedNames,
                     'description' => empty($assignedNames)
-                        ? 'Se removieron los usuarios asignados para seguimiento.'
-                        : 'Seguimiento asignado a: '.implode(', ', $assignedNames),
+                        ? __('Se removieron los usuarios asignados para seguimiento.')
+                        : __('Seguimiento asignado a: :names', ['names' => implode(', ', $assignedNames)]),
                 ],
             ]);
         }
@@ -247,8 +247,8 @@ class DashboardController extends Controller
         return response()->json([
             'success' => true,
             'message' => empty($assignedNames)
-                ? 'Lista de seguimiento actualizada (sin usuarios asignados).'
-                : 'Seguimiento compartido con: '.implode(', ', $assignedNames),
+                ? __('Lista de seguimiento actualizada (sin usuarios asignados).')
+                : __('Seguimiento compartido con: :names', ['names' => implode(', ', $assignedNames)]),
             'study' => $study,
         ]);
     }
@@ -278,7 +278,7 @@ class DashboardController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Brandlift y su hoja de Google Sheets eliminados correctamente.',
+            'message' => __('Brandlift y su hoja de Google Sheets eliminados correctamente.'),
         ]);
     }
 
@@ -331,21 +331,21 @@ class DashboardController extends Controller
                         \Log::error("Failed to update CM360 creative {$creative->cm360_creative_id}", [
                             'error' => $e->getMessage(),
                         ]);
-                        $cm360Errors[] = "Error en variante {$creative->variant_key}: {$e->getMessage()}";
+                        $cm360Errors[] = __('Error en variante :variant: :error', ['variant' => $creative->variant_key, 'error' => $e->getMessage()]);
                     }
                 }
             }
         }
 
-        $message = 'Redirección eliminada de la base de datos local.';
+        $message = __('Redirección eliminada de la base de datos local.');
         if ($study->cm360_pushed) {
             if ($hasCm360Data) {
-                $message .= " Se actualizaron {$cm360SuccessCount} creativos en CM360.";
+                $message .= ' '.__('Se actualizaron :count creativos en CM360.', ['count' => $cm360SuccessCount]);
                 if (count($cm360Errors) > 0) {
-                    $message .= ' Hubo errores en algunos: '.implode(', ', $cm360Errors);
+                    $message .= ' '.__('Hubo errores en algunos: :errors', ['errors' => implode(', ', $cm360Errors)]);
                 }
             } else {
-                $message .= ' (No se pudo actualizar en CM360 porque este estudio es antiguo y no tiene datos de perfil).';
+                $message .= ' '.__('(No se pudo actualizar en CM360 porque este estudio es antiguo y no tiene datos de perfil).');
             }
         }
 
@@ -363,7 +363,7 @@ class DashboardController extends Controller
     {
         return response()->json([
             'success' => false,
-            'message' => 'No está permitido pausar o reactivar campañas desde la plataforma.',
+            'message' => __('No está permitido pausar o reactivar campañas desde la plataforma.'),
         ], 403);
     }
 }

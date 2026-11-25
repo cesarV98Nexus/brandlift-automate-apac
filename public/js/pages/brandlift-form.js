@@ -9,7 +9,7 @@ function initAIStepper() {
     const footerActions = $('#ai-modal-footer-actions');
     if (footerActions) footerActions.style.display = 'none';
 
-    setAIStep(1, 'active', 'Iniciando proceso de creación en la plataforma...');
+    setAIStep(1, 'active', t('Iniciando proceso de creación en la plataforma...'));
     setAIStep(2, 'pending');
     setAIStep(3, 'pending');
     setAIStep(4, 'pending');
@@ -36,16 +36,16 @@ function setAIStep(stepNum, status, liveMsg = '') {
 
     if (status === 'active') {
         if (iconEl) iconEl.innerHTML = `<div class="ai-spinner-sm"></div>`;
-        if (badgeEl) { badgeEl.innerText = 'En curso'; badgeEl.className = 'ai-step-status-badge active'; }
+        if (badgeEl) { badgeEl.innerText = t('En curso'); badgeEl.className = 'ai-step-status-badge active'; }
     } else if (status === 'completed') {
         if (iconEl) iconEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`;
-        if (badgeEl) { badgeEl.innerText = 'Completado'; badgeEl.className = 'ai-step-status-badge completed'; }
+        if (badgeEl) { badgeEl.innerText = t('Completado'); badgeEl.className = 'ai-step-status-badge completed'; }
     } else if (status === 'error') {
         if (iconEl) iconEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-        if (badgeEl) { badgeEl.innerText = 'Error'; badgeEl.className = 'ai-step-status-badge error'; }
+        if (badgeEl) { badgeEl.innerText = t('Error'); badgeEl.className = 'ai-step-status-badge error'; }
     } else {
         if (iconEl) iconEl.innerHTML = `<span>${stepNum}</span>`;
-        if (badgeEl) { badgeEl.innerText = 'Pendiente'; badgeEl.className = 'ai-step-status-badge pending'; }
+        if (badgeEl) { badgeEl.innerText = t('Pendiente'); badgeEl.className = 'ai-step-status-badge pending'; }
     }
 
     if (liveMsg) {
@@ -74,7 +74,7 @@ function openFormSendTagsModal() {
     const campaignName = $('#bl-campaign-name-step1')?.value || 'BrandLift';
     $('#send-tags-campaign-title').textContent = campaignName;
     const cleanName = campaignName.replace(/[^A-Za-z0-9_\-]/g, '_');
-    $('#send-tags-attachment-name').textContent = `Tags_BrandLift_${cleanName}.xls (Formato Excel)`;
+    $('#send-tags-attachment-name').textContent = `Tags_BrandLift_${cleanName}.xls (${t('Formato Excel')})`;
 
     // Google Sheet box
     const sheetBox = $('#form-send-tags-sheet-box');
@@ -86,13 +86,13 @@ function openFormSendTagsModal() {
     if (sheetBox) {
         sheetBox.style.display = 'flex';
         if (sheetUrl) {
-            sheetDesc.textContent = 'El enlace directo a la hoja de Google Sheets se incluirá automáticamente en el correo.';
+            sheetDesc.textContent = t('El enlace directo a la hoja de Google Sheets se incluirá automáticamente en el correo.');
             if (sheetLink) {
                 sheetLink.href = sheetUrl;
                 sheetLink.style.display = 'inline-block';
             }
         } else {
-            sheetDesc.textContent = 'Nota: Este estudio aún no tiene vinculada una hoja de respuestas de Google Sheets.';
+            sheetDesc.textContent = t('Nota: Este estudio aún no tiene vinculada una hoja de respuestas de Google Sheets.');
             if (sheetLink) {
                 sheetLink.style.display = 'none';
             }
@@ -113,7 +113,7 @@ function openFormSendTagsModal() {
         btn.disabled = false;
         btn.style.opacity = '1';
         btn.style.cursor = 'pointer';
-        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>Enviar tags</span>';
+        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>' + t('Enviar tags') + '</span>';
     }
 
     const btnCancel = $('#btn-cancel-send-tags-form');
@@ -138,7 +138,7 @@ function closeFormSendTagsModal() {
 async function submitFormSendTags() {
     const id = state.studyId;
     if (!id) {
-        showToast('No se encontró el ID del estudio creado', true);
+        showToast(t('No se encontró el ID del estudio creado'), true);
         return;
     }
 
@@ -151,10 +151,10 @@ async function submitFormSendTags() {
 
     if (!emails) {
         if (errorText && errorAlert) {
-            errorText.textContent = 'Por favor ingresa al menos un correo electrónico destinatario.';
+            errorText.textContent = t('Por favor ingresa al menos un correo electrónico destinatario.');
             errorAlert.style.display = 'block';
         }
-        showToast('Por favor ingresa al menos un correo destinatario', true);
+        showToast(t('Por favor ingresa al menos un correo destinatario'), true);
         $('#send-tags-emails').focus();
         return;
     }
@@ -169,7 +169,7 @@ async function submitFormSendTags() {
         btn.disabled = true;
         btn.style.opacity = '0.6';
         btn.style.cursor = 'not-allowed';
-        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px; animation: spin 1s linear infinite;">progress_activity</span><span>Enviando tags...</span>';
+        btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px; animation: spin 1s linear infinite;">progress_activity</span><span>' + t('Enviando tags...') + '</span>';
     }
     if (btnCancel) {
         btnCancel.disabled = true;
@@ -211,19 +211,19 @@ async function submitFormSendTags() {
             }
 
             if (emailsInput) emailsInput.value = '';
-            showToast(data.message || 'Tags enviados exitosamente');
+            showToast(data.message || t('Tags enviados exitosamente'));
         } else {
             if (errorText && errorAlert) {
-                errorText.textContent = data.message || 'Error al enviar los tags. Por favor intenta de nuevo.';
+                errorText.textContent = data.message || t('Error al enviar los tags. Por favor intenta de nuevo.');
                 errorAlert.style.display = 'block';
             }
-            showToast(data.message || 'Error al enviar tags', true);
+            showToast(data.message || t('Error al enviar tags'), true);
 
             if (btn) {
                 btn.disabled = false;
                 btn.style.opacity = '1';
                 btn.style.cursor = 'pointer';
-                btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>Reintentar envío</span>';
+                btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>' + t('Reintentar envío') + '</span>';
             }
             if (btnCancel) {
                 btnCancel.disabled = false;
@@ -236,16 +236,16 @@ async function submitFormSendTags() {
     } catch (e) {
         console.error(e);
         if (errorText && errorAlert) {
-            errorText.textContent = 'Error de conexión al enviar el correo. Por favor verifica tu red e intenta de nuevo.';
+            errorText.textContent = t('Error de conexión al enviar el correo. Por favor verifica tu red e intenta de nuevo.');
             errorAlert.style.display = 'block';
         }
-        showToast('Error de conexión al enviar el correo', true);
+        showToast(t('Error de conexión al enviar el correo'), true);
 
         if (btn) {
             btn.disabled = false;
             btn.style.opacity = '1';
             btn.style.cursor = 'pointer';
-            btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>Reintentar envío</span>';
+            btn.innerHTML = '<span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">send</span><span>' + t('Reintentar envío') + '</span>';
         }
         if (btnCancel) {
             btnCancel.disabled = false;
@@ -398,11 +398,11 @@ $$('.ruixen-step-item, .step-item').forEach(item => {
             const groupValidation = validateGroups(true);
             if (!groupValidation.isValid) {
                 if (groupValidation.hasReserved) {
-                    showToast('No es necesario agregar AdExposed o Control ya que funcionan por defecto', true);
+                    showToast(t('No es necesario agregar AdExposed o Control ya que funcionan por defecto'), true);
                 } else if (groupValidation.hasEmpty) {
-                    showToast('No se permiten grupos de audiencia con nombres vacíos', true);
+                    showToast(t('No se permiten grupos de audiencia con nombres vacíos'), true);
                 } else {
-                    showToast('No se pueden repetir los nombres de los grupos de audiencia', true);
+                    showToast(t('No se pueden repetir los nombres de los grupos de audiencia'), true);
                 }
                 goToField(1, 'audiences');
                 return;
@@ -420,13 +420,13 @@ $('#btn-next-1').addEventListener('click', () => {
     const groupValidation = validateGroups(true);
     if (!groupValidation.isValid) {
         if (groupValidation.hasReserved) {
-            showToast('No es necesario agregar AdExposed o Control ya que funcionan por defecto', true);
+            showToast(t('No es necesario agregar AdExposed o Control ya que funcionan por defecto'), true);
         } else if (groupValidation.hasEmpty && groupValidation.hasDuplicates) {
-            showToast('No se permiten grupos de audiencia vacíos ni repetidos', true);
+            showToast(t('No se permiten grupos de audiencia vacíos ni repetidos'), true);
         } else if (groupValidation.hasEmpty) {
-            showToast('No se permiten grupos de audiencia con nombres vacíos', true);
+            showToast(t('No se permiten grupos de audiencia con nombres vacíos'), true);
         } else {
-            showToast('No se pueden repetir los nombres de los grupos de audiencia', true);
+            showToast(t('No se pueden repetir los nombres de los grupos de audiencia'), true);
         }
         goToField(1, 'audiences');
         return;
@@ -434,7 +434,7 @@ $('#btn-next-1').addEventListener('click', () => {
     const endDate = $('#bl-end-date-step1').value;
     const today = new Date().toLocaleDateString('en-CA');
     if (endDate && endDate < today) {
-        showToast('La fecha de finalización no puede ser una fecha pasada', true);
+        showToast(t('La fecha de finalización no puede ser una fecha pasada'), true);
         return;
     }
     goToStep(2);
@@ -482,7 +482,7 @@ function validateQuestionsAndAnswers(showErrors = false) {
                 qInput.classList.remove('valid');
                 isValid = false;
                 if (!errorMessage) {
-                    errorMessage = 'No se pueden repetir las preguntas';
+                    errorMessage = t('No se pueden repetir las preguntas');
                     firstInvalidTarget = `#bl-question-${i}`;
                 }
             } else if (hasEmptyQ) {
@@ -494,7 +494,7 @@ function validateQuestionsAndAnswers(showErrors = false) {
                     qInput.classList.remove('input-error');
                 }
                 if (!errorMessage) {
-                    errorMessage = `Completa el texto de la Pregunta ${i}`;
+                    errorMessage = t('Completa el texto de la Pregunta :number', { number: i });
                     firstInvalidTarget = `#bl-question-${i}`;
                 }
             } else {
@@ -551,13 +551,13 @@ function validateQuestionsAndAnswers(showErrors = false) {
         if (aWarning) {
             const warnText = aWarning.querySelector('.warning-text');
             if (hasDuplicateA) {
-                if (warnText) warnText.textContent = `Las opciones de respuesta no pueden ser iguales en la Pregunta ${i}`;
+                if (warnText) warnText.textContent = t('Las opciones de respuesta no pueden ser iguales en la Pregunta :number', { number: i });
                 aWarning.style.display = 'flex';
             } else if (showErrors && hasEmptyA) {
-                if (warnText) warnText.textContent = `No se permiten opciones de respuesta vacías en la Pregunta ${i}`;
+                if (warnText) warnText.textContent = t('No se permiten opciones de respuesta vacías en la Pregunta :number', { number: i });
                 aWarning.style.display = 'flex';
             } else if (showErrors && hasFewA) {
-                if (warnText) warnText.textContent = `La Pregunta ${i} debe tener al menos 2 opciones de respuesta`;
+                if (warnText) warnText.textContent = t('La Pregunta :number debe tener al menos 2 opciones de respuesta', { number: i });
                 aWarning.style.display = 'flex';
             } else {
                 aWarning.style.display = 'none';
@@ -567,21 +567,21 @@ function validateQuestionsAndAnswers(showErrors = false) {
         if (hasFewA) {
             isValid = false;
             if (!errorMessage) {
-                errorMessage = `La Pregunta ${i} debe tener al menos 2 opciones de respuesta`;
+                errorMessage = t('La Pregunta :number debe tener al menos 2 opciones de respuesta', { number: i });
                 firstInvalidTarget = `#answers-container-${i}`;
             }
         }
         if (hasDuplicateA) {
             isValid = false;
             if (!errorMessage) {
-                errorMessage = `Las opciones de respuesta no pueden ser iguales en la Pregunta ${i}`;
+                errorMessage = t('Las opciones de respuesta no pueden ser iguales en la Pregunta :number', { number: i });
                 firstInvalidTarget = `#answers-container-${i}`;
             }
         }
         if (hasEmptyA) {
             isValid = false;
             if (!errorMessage && showErrors) {
-                errorMessage = `No se permiten respuestas vacías en la Pregunta ${i}`;
+                errorMessage = t('No se permiten respuestas vacías en la Pregunta :number', { number: i });
                 firstInvalidTarget = `#answers-container-${i}`;
             }
         }
@@ -626,7 +626,7 @@ function addAnswerInput(qNum, initialValue = '') {
 
     const currentAnswers = container.querySelectorAll('.answer-item');
     if (currentAnswers.length >= 6) {
-        showToast('Máximo 6 opciones de respuesta por pregunta', true);
+        showToast(t('Máximo 6 opciones de respuesta por pregunta'), true);
         return;
     }
 
@@ -636,7 +636,7 @@ function addAnswerInput(qNum, initialValue = '') {
     item.dataset.index = newIndex;
 
     const removeBtnHtml = newIndex > 2 ? `
-        <button type="button" class="btn-remove-answer" title="Eliminar opción" onclick="removeAnswerInput(${qNum}, this)">
+        <button type="button" class="btn-remove-answer" title="${t('Eliminar opción')}" onclick="removeAnswerInput(${qNum}, this)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
     ` : '';
@@ -644,7 +644,7 @@ function addAnswerInput(qNum, initialValue = '') {
     item.innerHTML = `
         <span class="answer-number">${newIndex}</span>
         <input type="text" class="form-input answer-input"
-            placeholder="Respuesta ${newIndex}"
+            placeholder="${t('Respuesta :number', { number: newIndex })}"
             data-question="${qNum}" data-index="${newIndex}"
             value="${escapeHtml(initialValue)}" required />
         ${removeBtnHtml}
@@ -692,7 +692,7 @@ window.removeAnswerInput = function(qNum, btnEl) {
             it.dataset.index = num;
             it.querySelector('.answer-number').textContent = num;
             const inp = it.querySelector('.answer-input');
-            inp.placeholder = `Respuesta ${num}`;
+            inp.placeholder = t('Respuesta :number', { number: num });
             inp.dataset.index = num;
             const rmBtn = it.querySelector('.btn-remove-answer');
             if (num <= 2 && rmBtn) {
@@ -986,13 +986,13 @@ function validateGroups(showEmptyErrors = false) {
         const span = warningEl.querySelector('span');
         if (hasDuplicates && (hasEmpty && showEmptyErrors)) {
             warningEl.style.display = 'flex';
-            if (span) span.textContent = 'No se permiten grupos de audiencia vacíos ni con nombres repetidos.';
+            if (span) span.textContent = t('No se permiten grupos de audiencia vacíos ni con nombres repetidos.');
         } else if (hasDuplicates) {
             warningEl.style.display = 'flex';
-            if (span) span.textContent = 'No se pueden repetir los nombres de los grupos de audiencia.';
+            if (span) span.textContent = t('No se pueden repetir los nombres de los grupos de audiencia.');
         } else if (hasEmpty && showEmptyErrors) {
             warningEl.style.display = 'flex';
-            if (span) span.textContent = 'No se permiten grupos de audiencia con nombres vacíos.';
+            if (span) span.textContent = t('No se permiten grupos de audiencia con nombres vacíos.');
         } else {
             warningEl.style.display = 'none';
         }
@@ -1059,7 +1059,7 @@ $('#btn-add-group').addEventListener('click', () => {
     const valRes = validateGroups(true);
     if (!valRes.isValid) {
         if (valRes.hasReserved) {
-            showToast('No es necesario agregar AdExposed o Control ya que funcionan por defecto', true);
+            showToast(t('No es necesario agregar AdExposed o Control ya que funcionan por defecto'), true);
         }
         const invalidInput = [...$$('.group-name-input')].find(i => {
             const norm = i.value.trim().toLowerCase().replace(/[\s_\-]+/g, '');
@@ -1075,8 +1075,8 @@ $('#btn-add-group').addEventListener('click', () => {
     groupItem.className = 'group-item';
     groupItem.dataset.groupIndex = index;
     groupItem.innerHTML = `
-        <input type="text" class="group-name-input" placeholder="Nombre de audiencia..." value="" size="14">
-        <button type="button" class="btn-remove-group" title="Eliminar audiencia"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">close</span></button>
+        <input type="text" class="group-name-input" placeholder="${t('Nombre de audiencia...')}" value="" size="14">
+        <button type="button" class="btn-remove-group" title="${t('Eliminar audiencia')}"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">close</span></button>
     `;
     container.appendChild(groupItem);
     setupGroupItem(groupItem);
@@ -1114,11 +1114,11 @@ function populateSummary() {
 
     if (stepperBadge) {
         if (state.creativesGenerated) {
-            stepperBadge.textContent = 'Completado';
+            stepperBadge.textContent = t('Completado');
             stepperBadge.style.background = 'rgba(176, 244, 103, 0.25)';
             stepperBadge.style.color = 'var(--wpp-navy)';
         } else {
-            stepperBadge.textContent = `Paso ${state.currentStep} de ${state.totalSteps}`;
+            stepperBadge.textContent = t('Paso :current de :total', { current: state.currentStep, total: state.totalSteps });
             stepperBadge.style.background = 'rgba(0, 0, 80, 0.05)';
             stepperBadge.style.color = 'var(--wpp-navy)';
         }
@@ -1184,14 +1184,14 @@ function populateSummary() {
         node1State = 'is-completed';
     }
 
-    const node1Title = campaign ? escapeHtml(campaign) : 'Campaña y Anunciante';
+    const node1Title = campaign ? escapeHtml(campaign) : t('Campaña y Anunciante');
     const node1SubParts = [];
-    node1SubParts.push(client ? escapeHtml(client) : 'Sin anunciante');
+    node1SubParts.push(client ? escapeHtml(client) : t('Sin anunciante'));
     if (market) node1SubParts.push(escapeHtml(market));
     if (campaignObjective) node1SubParts.push(escapeHtml(campaignObjective));
-    node1SubParts.push(formattedInvestment ? formattedInvestment : 'Sin inversión');
+    node1SubParts.push(formattedInvestment ? formattedInvestment : t('Sin inversión'));
     const node1Desc = node1SubParts.join(' · ');
-    const node1Meta = formattedDate || 'Paso 1';
+    const node1Meta = formattedDate || t('Paso 1');
 
     // === NODE 2: DPS y Segmentación ===
     const hasDPS = dpsList.length > 0;
@@ -1205,41 +1205,41 @@ function populateSummary() {
         node2State = 'is-active';
     }
 
-    const node2Title = 'DSP y Segmentación';
+    const node2Title = t('DSP y Segmentación');
     let node2Desc = '';
     if (hasDPS) {
         const dpsText = escapeHtml(dps);
         const audText = validGroups.length > 0
-            ? `${validGroups.length} audiencia(s): ${validGroups.map(g => escapeHtml(g.name)).join(', ')}`
-            : 'Audiencia general';
+            ? t(':count audiencia(s): :names', { count: validGroups.length, names: validGroups.map(g => escapeHtml(g.name)).join(', ') })
+            : t('Audiencia general');
         node2Desc = `${dpsText} · ${audText}`;
     } else {
-        node2Desc = 'Plataformas (TTD, DV360, etc.) y grupos de audiencia';
+        node2Desc = t('Plataformas (TTD, DV360, etc.) y grupos de audiencia');
     }
-    const node2Meta = validGroups.length > 0 ? `${validGroups.length} aud.` : (hasDPS ? dpsList[0] : 'Audiencias');
+    const node2Meta = validGroups.length > 0 ? t(':count aud.', { count: validGroups.length }) : (hasDPS ? dpsList[0] : t('Audiencias'));
 
     // === NODE 3: Preguntas del Brandlift ===
     let node3State = 'is-pending';
-    let node3Meta = `${state.questionCount} preg.`;
+    let node3Meta = t(':count preg.', { count: state.questionCount });
 
     if (state.creativesGenerated) {
         node3State = 'is-completed';
-        node3Meta = `${state.questionCount} preg.`;
+        node3Meta = t(':count preg.', { count: state.questionCount });
     } else if (hasQDuplicates) {
         node3State = 'is-error';
-        node3Meta = `<span style="color:var(--danger-red, #ef4444); font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:14px;">warning</span> Respuestas repetidas</span>`;
+        node3Meta = `<span style="color:var(--danger-red, #ef4444); font-weight:700; display:inline-flex; align-items:center; gap:2px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:14px;">warning</span> ${t('Respuestas repetidas')}</span>`;
     } else if (allQValid) {
         node3State = 'is-completed';
-        node3Meta = `${state.questionCount} preg. completas`;
+        node3Meta = t(':count preg. completas', { count: state.questionCount });
     } else if (state.currentStep === 2) {
         node3State = 'is-active';
-        node3Meta = `Paso 2 (${state.questionCount} preg.)`;
+        node3Meta = t('Paso 2 (:count preg.)', { count: state.questionCount });
     } else {
         node3State = 'is-pending';
-        node3Meta = `${state.questionCount} preg.`;
+        node3Meta = t(':count preg.', { count: state.questionCount });
     }
 
-    const node3Title = 'Preguntas del Brandlift';
+    const node3Title = t('Preguntas del Brandlift');
     let node3Desc = '';
     const qItems = [];
 
@@ -1251,27 +1251,27 @@ function populateSummary() {
         if (qd && qd.hasDuplicateA) {
             qItems.push(`
                 <div class="timeline-subitem is-error" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                    <span><strong>P${i}:</strong> ${escapeHtml(shortText || 'Sin texto')}</span>
-                    <span style="font-weight:700; font-size:10px; color:var(--danger-red, #ef4444); white-space:nowrap; display:inline-flex; align-items:center; gap:2px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:12px;">warning</span> Opciones repetidas</span>
+                    <span><strong>P${i}:</strong> ${escapeHtml(shortText || t('Sin texto'))}</span>
+                    <span style="font-weight:700; font-size:10px; color:var(--danger-red, #ef4444); white-space:nowrap; display:inline-flex; align-items:center; gap:2px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:12px;">warning</span> ${t('Opciones repetidas')}</span>
                 </div>
             `);
         } else if (qd && qd.hasDuplicateQ) {
             qItems.push(`
                 <div class="timeline-subitem is-error" style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                     <span><strong>P${i}:</strong> ${escapeHtml(shortText)}</span>
-                    <span style="font-weight:700; font-size:10px; color:var(--danger-red, #ef4444); white-space:nowrap; display:inline-flex; align-items:center; gap:2px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:12px;">warning</span> Pregunta repetida</span>
+                    <span style="font-weight:700; font-size:10px; color:var(--danger-red, #ef4444); white-space:nowrap; display:inline-flex; align-items:center; gap:2px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:12px;">warning</span> ${t('Pregunta repetida')}</span>
                 </div>
             `);
         } else if (qd && (qd.hasEmptyQ || qd.hasEmptyA || qd.hasFewA)) {
             qItems.push(`
                 <div class="timeline-subitem" style="color:var(--text-muted); border-style:dashed;">
-                    <strong>P${i}:</strong> ${shortText ? escapeHtml(shortText) : '<em>Pendiente de completar</em>'} <span style="font-size:10.5px;">(${qd.validAnswersCount}/${qd.answersCount} opciones)</span>
+                    <strong>P${i}:</strong> ${shortText ? escapeHtml(shortText) : `<em>${t('Pendiente de completar')}</em>`} <span style="font-size:10.5px;">(${t(':valid/:total opciones', { valid: qd.validAnswersCount, total: qd.answersCount })})</span>
                 </div>
             `);
         } else if (qd) {
             qItems.push(`
                 <div class="timeline-subitem">
-                    <strong>P${i}:</strong> ${escapeHtml(shortText)} <span style="color:var(--text-muted); font-size:11px;">(${qd.validAnswersCount} opciones)</span>
+                    <strong>P${i}:</strong> ${escapeHtml(shortText)} <span style="color:var(--text-muted); font-size:11px;">(${t(':count opciones', { count: qd.validAnswersCount })})</span>
                 </div>
             `);
         }
@@ -1280,7 +1280,7 @@ function populateSummary() {
     if (qItems.length > 0) {
         node3Desc = `<div class="timeline-subitems">${qItems.join('')}</div>`;
     } else {
-        node3Desc = `Configura hasta ${state.questionCount} pregunta(s) con sus opciones`;
+        node3Desc = t('Configura hasta :count pregunta(s) con sus opciones', { count: state.questionCount });
     }
 
     // === NODE 4: Total Creativos y Tags a generar ===
@@ -1291,16 +1291,16 @@ function populateSummary() {
         node4State = 'is-active';
     }
 
-    const node4Title = 'Total creativos y tags';
+    const node4Title = t('Total creativos y tags');
     let node4Desc = '';
     if (state.creativesGenerated) {
-        node4Desc = `${state.totalVariants} creativos (${state.selectedSize.width}x${state.selectedSize.height} px) y ${state.totalVariants} tags listos para descarga`;
+        node4Desc = t(':count creativos (:widthx:height px) y :count tags listos para descarga', { count: state.totalVariants, width: state.selectedSize.width, height: state.selectedSize.height });
     } else if (state.totalVariants > 0) {
-        node4Desc = `${state.totalVariants} creativos (${state.selectedSize.width}x${state.selectedSize.height} px) y ${state.totalVariants} tags CM360`;
+        node4Desc = t(':count creativos (:widthx:height px) y :count tags CM360', { count: state.totalVariants, width: state.selectedSize.width, height: state.selectedSize.height });
     } else {
-        node4Desc = 'Pendiente de configurar DSP y audiencias';
+        node4Desc = t('Pendiente de configurar DSP y audiencias');
     }
-    const node4Meta = state.totalVariants > 0 ? `${state.totalVariants} creativos · ${state.totalVariants} tags` : '0 items';
+    const node4Meta = state.totalVariants > 0 ? t(':count creativos · :count tags', { count: state.totalVariants }) : t('0 items');
 
     // Render Widget HTML
     widgetContainer.innerHTML = `
@@ -1313,7 +1313,7 @@ function populateSummary() {
                         <h4 class="timeline-title">${node1Title}</h4>
                         <span class="timeline-meta">
                             <span>${node1Meta}</span>
-                            <span class="meta-edit-hint">· Editar</span>
+                            <span class="meta-edit-hint">· ${t('Editar')}</span>
                         </span>
                     </div>
                     <div class="timeline-desc">${node1Desc}</div>
@@ -1328,7 +1328,7 @@ function populateSummary() {
                         <h4 class="timeline-title">${node2Title}</h4>
                         <span class="timeline-meta">
                             <span>${node2Meta}</span>
-                            <span class="meta-edit-hint">· Editar</span>
+                            <span class="meta-edit-hint">· ${t('Editar')}</span>
                         </span>
                     </div>
                     <div class="timeline-desc">${node2Desc}</div>
@@ -1343,7 +1343,7 @@ function populateSummary() {
                         <h4 class="timeline-title">${node3Title}</h4>
                         <span class="timeline-meta">
                             <span>${node3Meta}</span>
-                            <span class="meta-edit-hint">· Editar</span>
+                            <span class="meta-edit-hint">· ${t('Editar')}</span>
                         </span>
                     </div>
                     <div class="timeline-desc">${node3Desc}</div>
@@ -1502,21 +1502,21 @@ $('#btn-create').addEventListener('click', async (e) => {
     const siteId = $('#cm360-site-id').value.trim();
     const clientName = $('#bl-client-step1').value.trim();
 
-    if (!market) { showToast('Selecciona un mercado', true); goToField(1, '#bl-market-step1'); return; }
-    if (state.dpsSelections.length === 0) { showToast('Selecciona al menos un DPS', true); goToField(1, '.tag-type-options'); return; }
-    if (!campaignNameStep1) { showToast('Ingresa el nombre de la campaña', true); goToField(1, '#bl-campaign-name-step1'); return; }
-    if (!endDateStep1) { showToast('Ingresa la fecha fin de campaña', true); goToField(1, '#bl-end-date-step1'); return; }
+    if (!market) { showToast(t('Selecciona un mercado'), true); goToField(1, '#bl-market-step1'); return; }
+    if (state.dpsSelections.length === 0) { showToast(t('Selecciona al menos un DPS'), true); goToField(1, '.tag-type-options'); return; }
+    if (!campaignNameStep1) { showToast(t('Ingresa el nombre de la campaña'), true); goToField(1, '#bl-campaign-name-step1'); return; }
+    if (!endDateStep1) { showToast(t('Ingresa la fecha fin de campaña'), true); goToField(1, '#bl-end-date-step1'); return; }
     const today = new Date().toLocaleDateString('en-CA');
-    if (endDateStep1 < today) { showToast('La fecha de finalización no puede ser una fecha pasada', true); goToField(1, '#bl-end-date-step1'); return; }
-    if (!investmentStep1) { showToast('Ingresa la inversión / bonificado', true); goToField(1, '#bl-investment-step1'); return; }
-    if (!clientName) { showToast('Ingresa el nombre del cliente', true); goToField(1, '#bl-client-step1'); return; }
-    if (!profileId || !advertiserId || !siteId) { showToast('Selecciona Profile, Advertiser y Site en la Configuración inicial', true); goToField(1, '#bl-market-step1'); return; }
+    if (endDateStep1 < today) { showToast(t('La fecha de finalización no puede ser una fecha pasada'), true); goToField(1, '#bl-end-date-step1'); return; }
+    if (!investmentStep1) { showToast(t('Ingresa la inversión / bonificado'), true); goToField(1, '#bl-investment-step1'); return; }
+    if (!clientName) { showToast(t('Ingresa el nombre del cliente'), true); goToField(1, '#bl-client-step1'); return; }
+    if (!profileId || !advertiserId || !siteId) { showToast(t('Selecciona Profile, Advertiser y Site en la Configuración inicial'), true); goToField(1, '#bl-market-step1'); return; }
     const groupValidation = validateGroups(true);
     if (!groupValidation.isValid) {
         if (groupValidation.hasReserved) {
-            showToast('No es necesario agregar AdExposed o Control ya que funcionan por defecto', true);
+            showToast(t('No es necesario agregar AdExposed o Control ya que funcionan por defecto'), true);
         } else {
-            showToast(groupValidation.hasEmpty ? 'No se permiten grupos de audiencia con nombres vacíos' : 'No se pueden repetir los nombres de los grupos de audiencia', true);
+            showToast(groupValidation.hasEmpty ? t('No se permiten grupos de audiencia con nombres vacíos') : t('No se pueden repetir los nombres de los grupos de audiencia'), true);
         }
         goToField(1, 'audiences');
         return;
@@ -1524,7 +1524,7 @@ $('#btn-create').addEventListener('click', async (e) => {
 
     const qValidation = validateQuestionsAndAnswers(true);
     if (!qValidation.isValid) {
-        showToast(qValidation.errorMessage || 'Completa y valida las preguntas y respuestas', true);
+        showToast(qValidation.errorMessage || t('Completa y valida las preguntas y respuestas'), true);
         if (qValidation.firstInvalidTarget) {
             goToField(2, qValidation.firstInvalidTarget);
         } else {
@@ -1535,7 +1535,7 @@ $('#btn-create').addEventListener('click', async (e) => {
 
     const btn = $('#btn-create');
     btn.disabled = true;
-    btn.innerHTML = `<div class="spinner"></div> Creando & Cargando...`;
+    btn.innerHTML = `<div class="spinner"></div> ${t('Creando & Cargando...')}`;
 
     // 0. Iniciar Stepper Interactivo con IA en el Overlay
     initAIStepper();
@@ -1547,7 +1547,7 @@ $('#btn-create').addEventListener('click', async (e) => {
         // ==========================================
         // PASO 1: Creación en la Plataforma
         // ==========================================
-        setAIStep(1, 'active', 'Configurando Workspace en Google Drive...');
+        setAIStep(1, 'active', t('Configurando Workspace en Google Drive...'));
         updateAIProgress(12);
 
         try {
@@ -1561,15 +1561,15 @@ $('#btn-create').addEventListener('click', async (e) => {
             });
             const data = await res.json();
             if (!res.ok || !data.success) {
-                throw new Error(data.message || 'Error desconocido al configurar Workspace');
+                throw new Error(data.message || t('Error desconocido al configurar Workspace'));
             }
             sheetId = data.sheet_id;
         } catch (sheetErr) {
-            setAIStep(1, 'error', 'Error en Google Drive: ' + sheetErr.message);
+            setAIStep(1, 'error', t('Error en Google Drive: :error', { error: sheetErr.message }));
             throw sheetErr;
         }
 
-        setAIStep(1, 'active', 'Registrando estudio y preguntas en la base de datos...');
+        setAIStep(1, 'active', t('Registrando estudio y preguntas en la base de datos...'));
         updateAIProgress(22);
 
         generateAndShowPreviews(sheetId);
@@ -1619,28 +1619,28 @@ $('#btn-create').addEventListener('click', async (e) => {
         });
         const storeData = await storeRes.json();
         if (!storeRes.ok || !storeData.success) {
-            setAIStep(1, 'error', storeData.message || 'Error al registrar en base de datos');
-            throw new Error(storeData.message || 'Error al registrar en base de datos');
+            setAIStep(1, 'error', storeData.message || t('Error al registrar en base de datos'));
+            throw new Error(storeData.message || t('Error al registrar en base de datos'));
         }
         state.studyId = storeData.study_id;
 
-        setAIStep(1, 'completed', 'Workspace y plataforma registrados correctamente.');
+        setAIStep(1, 'completed', t('Workspace y plataforma registrados correctamente.'));
         updateAIProgress(35);
 
         // ==========================================
         // PASO 2: Generación de Creativos & Backup
         // ==========================================
-        setAIStep(2, 'active', 'Compilando creativos HTML5 interactivos...');
+        setAIStep(2, 'active', t('Compilando creativos HTML5 interactivos...'));
         updateAIProgress(42);
 
         updateVariantCount();
         if (state.tagTypes.length === 0) {
-            throw new Error('Selecciona al menos un tipo de tag (Ad_Exposed o Control)');
+            throw new Error(t('Selecciona al menos un tipo de tag (Ad_Exposed o Control)'));
         }
 
         generateAndShowPreviews(sheetId);
 
-        setAIStep(2, 'active', 'Generando captura de pantalla de seguridad (Backup)...');
+        setAIStep(2, 'active', t('Generando captura de pantalla de seguridad (Backup)...'));
         updateAIProgress(52);
 
         let backupImageBase64 = null;
@@ -1711,18 +1711,18 @@ $('#btn-create').addEventListener('click', async (e) => {
             }
         }
 
-        setAIStep(2, 'completed', 'Creativos HTML5 y Backup compilados.');
+        setAIStep(2, 'completed', t('Creativos HTML5 y Backup compilados.'));
         updateAIProgress(60);
 
         // ==========================================
         // PASO 3: Despliegue en Orden en CM360
         // ==========================================
-        setAIStep(3, 'active', 'Creando Campaña, Placements, Creativos y Anuncios en CM360...');
+        setAIStep(3, 'active', t('Creando Campaña, Placements, Creativos y Anuncios en CM360...'));
         updateAIProgress(72);
 
         const statusBar = $('#cm360-status');
         statusBar.className = 'status-bar visible loading';
-        statusBar.innerHTML = `<div style="display:flex; align-items:center; gap:10px;"><div class="spinner"></div> Sincronizando con Google Campaign Manager 360...</div>`;
+        statusBar.innerHTML = `<div style="display:flex; align-items:center; gap:10px;"><div class="spinner"></div> ${t('Sincronizando con Google Campaign Manager 360...')}</div>`;
 
         const response = await fetch('/api/brandlift/push-to-cm360', {
             method: 'POST',
@@ -1751,7 +1751,7 @@ $('#btn-create').addEventListener('click', async (e) => {
         const data = await response.json();
 
         if (!response.ok || !data.success) {
-            setAIStep(3, 'error', data.message || 'Error en CM360');
+            setAIStep(3, 'error', data.message || t('Error en CM360'));
             statusBar.className = 'status-bar visible error';
             let errorHtml = `<div style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> <strong>${data.message || 'Error al subir a CM360'}</strong></div>`;
             if (data.results && data.results.length > 0) {
@@ -1765,16 +1765,16 @@ $('#btn-create').addEventListener('click', async (e) => {
                 }
             }
             statusBar.innerHTML = errorHtml;
-            throw new Error(data.message || 'Error al sincronizar con CM360');
+            throw new Error(data.message || t('Error al sincronizar con CM360'));
         }
 
-        setAIStep(3, 'completed', 'Elementos creados y vinculados en CM360 exitosamente.');
+        setAIStep(3, 'completed', t('Elementos creados y vinculados en CM360 exitosamente.'));
         updateAIProgress(85);
 
         // ==========================================
         // PASO 4: Generación & Exportación de Tags
         // ==========================================
-        setAIStep(4, 'active', 'Almacenando tags de medición y generando Excel...');
+        setAIStep(4, 'active', t('Almacenando tags de medición y generando Excel...'));
         updateAIProgress(92);
 
         window.cm360TagsData = data.results;
@@ -1795,7 +1795,7 @@ $('#btn-create').addEventListener('click', async (e) => {
             console.error('Error guardando tags generados en DB:', tagErr);
         }
 
-        setAIStep(4, 'completed', 'Tags generados y listos para descargar.');
+        setAIStep(4, 'completed', t('Tags generados y listos para descargar.'));
         updateAIProgress(100);
 
         // Link de Campaña en CM360
@@ -1809,7 +1809,7 @@ $('#btn-create').addEventListener('click', async (e) => {
         let successHtml = `
             <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"/></svg>
-                <span style="font-weight: 600; color: #166534; font-size: 14px;">Creativos subidos y tags generados exitosamente</span>
+                <span style="font-weight: 600; color: #166534; font-size: 14px;">${t('Creativos subidos y tags generados exitosamente')}</span>
             </div>
         `;
 
@@ -1818,10 +1818,10 @@ $('#btn-create').addEventListener('click', async (e) => {
                 <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(22, 101, 52, 0.15); width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                     <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #166534;">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                        <span>Campaña en Campaign Manager:</span>
+                        <span>${t('Campaña en Campaign Manager:')}</span>
                     </div>
                     <a href="${cm360Url}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #000050; background: #b0f467; padding: 7px 16px; border-radius: 8px; text-decoration: none; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,80,0.1);">
-                        <span>Abrir campaña en CM360</span>
+                        <span>${t('Abrir campaña en CM360')}</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                     </a>
                 </div>
@@ -1831,7 +1831,7 @@ $('#btn-create').addEventListener('click', async (e) => {
         statusBar.className = 'status-bar visible success';
         statusBar.innerHTML = successHtml;
 
-        showToast('¡Proceso completado exitosamente!');
+        showToast(t('¡Proceso completado exitosamente!'));
         isSuccess = true;
         state.creationCompleted = true;
 
@@ -1840,7 +1840,7 @@ $('#btn-create').addEventListener('click', async (e) => {
 
     } catch (error) {
         console.error(error);
-        showToast('' + (error.message || 'Error en el proceso de creación'), true);
+        showToast('' + (error.message || t('Error en el proceso de creación')), true);
         await new Promise(r => setTimeout(r, 1800));
     } finally {
         if (isSuccess) {
@@ -1853,7 +1853,7 @@ $('#btn-create').addEventListener('click', async (e) => {
             }
         } else {
             btn.disabled = false;
-            btn.innerHTML = `<span class="ripple"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> <span id="btn-create-text">Crear & Cargar</span>`;
+            btn.innerHTML = `<span class="ripple"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> <span id="btn-create-text">${t('Crear & Cargar')}</span>`;
             $('#full-loading-overlay').classList.remove('active');
         }
         updateViewportHeight();
@@ -1890,7 +1890,7 @@ function switchVariant(index) {
 
     // Reset and show nav controls
     window.currentPreviewStep = 0;
-    $('#preview-nav-text').innerText = 'Pág 1';
+    $('#preview-nav-text').innerText = t('Pág :number', { number: 1 });
     $('#preview-nav-controls').style.display = 'flex';
     $('.btn-restart-preview').style.display = 'inline-flex';
 }
@@ -1911,7 +1911,7 @@ window.navigatePreview = function(dir) {
         targetId = 'screen-thanks';
     }
 
-    $('#preview-nav-text').innerText = (window.currentPreviewStep === maxScreens - 1) ? 'Final' : 'Pág ' + (window.currentPreviewStep + 1);
+    $('#preview-nav-text').innerText = (window.currentPreviewStep === maxScreens - 1) ? t('Final') : t('Pág :number', { number: window.currentPreviewStep + 1 });
 
     if (typeof f.contentWindow.showScreen === 'function') {
         f.contentWindow.showScreen(targetId);
@@ -2034,7 +2034,7 @@ async function syncCm360MatrixForMarket({ resetSelection = false } = {}) {
         if (![...profileSelect.options].some(o => String(o.value) === String(targetProfileId))) {
             const tempOpt = document.createElement('option');
             tempOpt.value = String(targetProfileId);
-            tempOpt.textContent = `Perfil (${targetProfileId})`;
+            tempOpt.textContent = t('Perfil (:id)', { id: targetProfileId });
             profileSelect.appendChild(tempOpt);
         }
         profileSelect.value = String(targetProfileId);
@@ -2065,11 +2065,11 @@ async function syncCm360MatrixForMarket({ resetSelection = false } = {}) {
     window.loadedSitesProfileId = null;
 
     if (advSelect) {
-        advSelect.innerHTML = `<option value="">${market ? 'Cargando anunciantes...' : 'Selecciona un mercado primero...'}</option>`;
+        advSelect.innerHTML = `<option value="">${market ? t('Cargando anunciantes...') : t('Selecciona un mercado primero...')}</option>`;
         advSelect.disabled = true;
     }
     if (siteSelect) {
-        siteSelect.innerHTML = `<option value="">${market ? 'Cargando sites...' : 'Selecciona un mercado primero...'}</option>`;
+        siteSelect.innerHTML = `<option value="">${market ? t('Cargando sites...') : t('Selecciona un mercado primero...')}</option>`;
         siteSelect.disabled = true;
     }
     if (typeof validateCurrentStep === 'function') validateCurrentStep();
@@ -2100,7 +2100,7 @@ async function loadProfiles() {
         const res = await fetch('/api/cm360/profiles');
         const profiles = await res.json();
 
-        profileSelect.innerHTML = '<option value="">Selecciona un perfil...</option>';
+        profileSelect.innerHTML = `<option value="">${t('Selecciona un perfil...')}</option>`;
         if (res.ok && Array.isArray(profiles) && profiles.length > 0) {
             window.cm360Profiles = profiles;
             profiles.forEach(p => {
@@ -2113,11 +2113,11 @@ async function loadProfiles() {
 
             await syncCm360MatrixForMarket({ resetSelection: false });
         } else {
-            profileSelect.innerHTML = '<option value="">No hay perfiles disponibles</option>';
+            profileSelect.innerHTML = `<option value="">${t('No hay perfiles disponibles')}</option>`;
         }
     } catch (e) {
         console.error('Error fetching profiles', e);
-        profileSelect.innerHTML = '<option value="">Error cargando perfiles</option>';
+        profileSelect.innerHTML = `<option value="">${t('Error cargando perfiles')}</option>`;
     } finally {
         loader.style.display = 'none';
     }
@@ -2138,7 +2138,7 @@ async function loadAdvertisers(profileId, seq) {
         if (seq !== undefined && seq !== window.cm360LoadSeq) return;
 
         if (!res.ok || !Array.isArray(advertisers)) {
-            throw new Error(advertisers?.error || 'Respuesta inválida de anunciantes');
+            throw new Error(advertisers?.error || t('Respuesta inválida de anunciantes'));
         }
 
         window.loadedAdvertisersProfileId = String(profileId);
@@ -2152,14 +2152,14 @@ async function loadAdvertisers(profileId, seq) {
         } else {
             window.cm360Advertisers = [];
             window.eligibleAdvertisers = [];
-            advSelect.innerHTML = '<option value="">No hay anunciantes</option>';
+            advSelect.innerHTML = `<option value="">${t('No hay anunciantes')}</option>`;
             updateAdvComboboxUi();
         }
     } catch (e) {
         if (seq !== undefined && seq !== window.cm360LoadSeq) return;
         console.error('Error fetching advertisers', e);
         window.eligibleAdvertisers = [];
-        advSelect.innerHTML = '<option value="">Error cargando anunciantes</option>';
+        advSelect.innerHTML = `<option value="">${t('Error cargando anunciantes')}</option>`;
         updateAdvComboboxUi();
     } finally {
         if (seq === undefined || seq === window.cm360LoadSeq) {
@@ -2187,7 +2187,7 @@ function filterAdvertisers() {
 
     if (!market) {
         window.eligibleAdvertisers = [];
-        advSelect.innerHTML = '<option value="">Selecciona un mercado primero...</option>';
+        advSelect.innerHTML = `<option value="">${t('Selecciona un mercado primero...')}</option>`;
         advSelect.disabled = true;
         updateAdvComboboxUi();
         return;
@@ -2196,7 +2196,7 @@ function filterAdvertisers() {
     if (!window.cm360Advertisers || window.cm360Advertisers.length === 0) {
         window.eligibleAdvertisers = [];
         if (!window.cm360MatrixLoading) {
-            advSelect.innerHTML = `<option value="">No se encontraron anunciantes para ${market}</option>`;
+            advSelect.innerHTML = `<option value="">${t('No se encontraron anunciantes para :market', { market })}</option>`;
             advSelect.disabled = false;
             updateAdvComboboxUi();
         }
@@ -2204,7 +2204,7 @@ function filterAdvertisers() {
     }
 
     const previousAdvId = advSelect.value ? String(advSelect.value) : '';
-    advSelect.innerHTML = '<option value="">Selecciona un anunciante...</option>';
+    advSelect.innerHTML = `<option value="">${t('Selecciona un anunciante...')}</option>`;
 
     let filteredCount = 0;
 
@@ -2316,7 +2316,7 @@ function filterAdvertisers() {
     }
 
     if (filteredCount === 0) {
-        advSelect.innerHTML = `<option value="">No se encontraron anunciantes para ${market}</option>`;
+        advSelect.innerHTML = `<option value="">${t('No se encontraron anunciantes para :market', { market })}</option>`;
     }
     advSelect.disabled = false;
     updateAdvComboboxUi();
@@ -2338,7 +2338,7 @@ async function loadSites(profileId, seq) {
         if (seq !== undefined && seq !== window.cm360LoadSeq) return;
 
         if (!res.ok || !Array.isArray(sites)) {
-            throw new Error(sites?.error || 'Respuesta inválida de sites');
+            throw new Error(sites?.error || t('Respuesta inválida de sites'));
         }
 
         window.loadedSitesProfileId = String(profileId);
@@ -2348,12 +2348,12 @@ async function loadSites(profileId, seq) {
             filterSites();
         } else {
             window.cm360Sites = [];
-            siteSelect.innerHTML = '<option value="">No hay sites disponibles</option>';
+            siteSelect.innerHTML = `<option value="">${t('No hay sites disponibles')}</option>`;
         }
     } catch (e) {
         if (seq !== undefined && seq !== window.cm360LoadSeq) return;
         console.error('Error fetching sites', e);
-        siteSelect.innerHTML = '<option value="">Error cargando sites</option>';
+        siteSelect.innerHTML = `<option value="">${t('Error cargando sites')}</option>`;
     } finally {
         if (seq === undefined || seq === window.cm360LoadSeq) {
             loader.style.display = 'none';
@@ -2369,7 +2369,7 @@ function filterSites() {
     const advId = advSelect ? advSelect.value : null;
 
     if (!marketVal) {
-        siteSelect.innerHTML = '<option value="">Selecciona un mercado primero...</option>';
+        siteSelect.innerHTML = `<option value="">${t('Selecciona un mercado primero...')}</option>`;
         siteSelect.disabled = true;
         return;
     }
@@ -2389,7 +2389,7 @@ function filterSites() {
     const selectedAdv = advId && window.cm360Advertisers ? window.cm360Advertisers.find(a => String(a.id) === String(advId)) : null;
     const hasSubaccount = selectedAdv && selectedAdv.subaccountId;
 
-    siteSelect.innerHTML = '<option value="">Selecciona un site...</option>';
+    siteSelect.innerHTML = `<option value="">${t('Selecciona un site...')}</option>`;
 
     let foundMatchId = null;
 
@@ -2491,7 +2491,7 @@ function updateAdvComboboxUi() {
     if (!market) {
         searchInput.disabled = true;
         searchInput.value = '';
-        searchInput.placeholder = 'Selecciona un mercado primero...';
+        searchInput.placeholder = t('Selecciona un mercado primero...');
         closeAdvDropdown();
         return;
     }
@@ -2499,7 +2499,7 @@ function updateAdvComboboxUi() {
     if (window.cm360MatrixLoading) {
         searchInput.disabled = true;
         searchInput.value = '';
-        searchInput.placeholder = 'Cargando anunciantes...';
+        searchInput.placeholder = t('Cargando anunciantes...');
         closeAdvDropdown();
         return;
     }
@@ -2507,13 +2507,13 @@ function updateAdvComboboxUi() {
     if (!window.eligibleAdvertisers || window.eligibleAdvertisers.length === 0) {
         searchInput.disabled = false;
         searchInput.value = '';
-        searchInput.placeholder = `No se encontraron anunciantes para ${market}`;
+        searchInput.placeholder = t('No se encontraron anunciantes para :market', { market });
         closeAdvDropdown();
         return;
     }
 
     searchInput.disabled = false;
-    searchInput.placeholder = 'Selecciona un anunciante...';
+    searchInput.placeholder = t('Selecciona un anunciante...');
 
     const currentVal = advSelect ? advSelect.value : '';
     if (currentVal) {
@@ -2553,7 +2553,7 @@ function renderAdvDropdown(filterTerm = '') {
         const defaultOpt = document.createElement('div');
         defaultOpt.className = 'adv-dropdown-item' + (!currentAdvId ? ' selected' : '');
         defaultOpt.dataset.advId = '';
-        defaultOpt.textContent = 'Selecciona un anunciante...';
+        defaultOpt.textContent = t('Selecciona un anunciante...');
         defaultOpt.addEventListener('mousedown', (e) => {
             e.preventDefault();
             selectAdvFromCombobox('');
@@ -2564,7 +2564,7 @@ function renderAdvDropdown(filterTerm = '') {
     if (filtered.length === 0) {
         const emptyEl = document.createElement('div');
         emptyEl.className = 'adv-dropdown-empty';
-        emptyEl.textContent = `No se encontraron anunciantes para "${filterTerm}"`;
+        emptyEl.textContent = t('No se encontraron anunciantes para ":term"', { term: filterTerm });
         dropdown.appendChild(emptyEl);
         return;
     }
@@ -2981,8 +2981,8 @@ function initEditModeIfPresent() {
                 groupItem.className = 'group-item';
                 groupItem.dataset.groupIndex = idx;
                 groupItem.innerHTML = `
-                    <input type="text" class="group-name-input" placeholder="Nombre de audiencia..." value="${escapeHtml(aud)}" size="14">
-                    <button type="button" class="btn-remove-group" title="Eliminar audiencia"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">close</span></button>
+                    <input type="text" class="group-name-input" placeholder="${t('Nombre de audiencia...')}" value="${escapeHtml(aud)}" size="14">
+                    <button type="button" class="btn-remove-group" title="${t('Eliminar audiencia')}"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:16px;">close</span></button>
                 `;
                 container.appendChild(groupItem);
                 setupGroupItem(groupItem);

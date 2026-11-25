@@ -43,9 +43,9 @@ function switchVariant(creativeId) {
 
 function copyShareLink() {
     navigator.clipboard.writeText(window.location.href).then(() => {
-        showToast("¡Enlace de preview copiado al portapapeles!");
+        showToast(t("¡Enlace de preview copiado al portapapeles!"));
     }).catch(() => {
-        showToast("Copia este enlace: " + window.location.href);
+        showToast(t("Copia este enlace: :url", { url: window.location.href }));
     });
 }
 

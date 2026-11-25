@@ -177,7 +177,7 @@
                         <label for="send-tags-emails" style="display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px;">
                             {{ __('Destinatarios (uno o varios correos separados por comas o enter)') }} <span style="color: #ef4444;">*</span>
                         </label>
-                        <textarea id="send-tags-emails" class="filter-input" rows="3" placeholder="ejemplo1@wppmedia.com, traffic@cliente.com" style="width: 100%; border-radius: var(--radius-sm); font-size: 13px; padding: 10px; resize: vertical; box-sizing: border-box;"></textarea>
+                        <textarea id="send-tags-emails" class="filter-input" rows="3" placeholder="{{ __('ejemplo1@wppmedia.com, traffic@cliente.com') }}" style="width: 100%; border-radius: var(--radius-sm); font-size: 13px; padding: 10px; resize: vertical; box-sizing: border-box;"></textarea>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 16px;">

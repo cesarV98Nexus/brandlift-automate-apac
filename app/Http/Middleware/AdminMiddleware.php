@@ -16,7 +16,7 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (auth()->check() && auth()->user()->role !== 'admin') {
-            abort(403, 'No tienes permisos para acceder a esta sección.');
+            abort(403, __('No tienes permisos para acceder a esta sección.'));
         }
 
         return $next($request);

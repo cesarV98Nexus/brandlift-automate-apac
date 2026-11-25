@@ -18,7 +18,7 @@ class StoreStudyTagsRequest extends BrandliftJsonRequest
 
     protected function failureMessage(): string
     {
-        return 'Datos inválidos';
+        return __('Datos inválidos');
     }
 
     /**

@@ -15,7 +15,7 @@ class BrandliftStudyPolicy
     {
         return $brandliftStudy->canBeAccessedBy($user)
             ? Response::allow()
-            : Response::deny('No tienes permisos para ver este Brandlift.');
+            : Response::deny(__('No tienes permisos para ver este Brandlift.'));
     }
 
     /**
@@ -25,7 +25,7 @@ class BrandliftStudyPolicy
     {
         return $user->hasMarket($market)
             ? Response::allow()
-            : Response::deny("No tienes permisos para operar en el mercado seleccionado ({$market}).");
+            : Response::deny(__('No tienes permisos para operar en el mercado seleccionado (:market).', ['market' => $market]));
     }
 
     /**
@@ -35,7 +35,7 @@ class BrandliftStudyPolicy
     {
         return $brandliftStudy->canBeAccessedBy($user)
             ? Response::allow()
-            : Response::deny('No tienes permisos para gestionar este Brandlift.');
+            : Response::deny(__('No tienes permisos para gestionar este Brandlift.'));
     }
 
     /**
@@ -45,6 +45,6 @@ class BrandliftStudyPolicy
     {
         return $brandliftStudy->canBeAccessedBy($user)
             ? Response::allow()
-            : Response::deny('No tienes permisos para eliminar este Brandlift.');
+            : Response::deny(__('No tienes permisos para eliminar este Brandlift.'));
     }
 }

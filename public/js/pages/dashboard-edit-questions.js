@@ -47,12 +47,12 @@ function closeEditQuestionsModal() {
             const qHtml = `
                 <div class="question-block" data-idx="${idx}" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
                     <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-                        <label style="color: var(--text-primary); font-weight: 600; font-size: 14px;">Pregunta ${idx + 1}</label>
-                        ${idx > 0 ? `<button type="button" onclick="removeEditQuestion(${idx})" style="background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 12px;">Eliminar</button>` : ''}
+                        <label style="color: var(--text-primary); font-weight: 600; font-size: 14px;">${t('Pregunta :n', { n: idx + 1 })}</label>
+                        ${idx > 0 ? `<button type="button" onclick="removeEditQuestion(${idx})" style="background: transparent; border: none; color: #f87171; cursor: pointer; font-size: 12px;">${t('Eliminar')}</button>` : ''}
                     </div>
-                    <input type="text" class="form-input edit-q-text" value="${escapeHtml(q.question_text || q.question || '')}" placeholder="Escribe la pregunta" style="width: 100%; margin-bottom: 15px;" oninput="updateModalPreview()" required>
+                    <input type="text" class="form-input edit-q-text" value="${escapeHtml(q.question_text || q.question || '')}" placeholder="${t('Escribe la pregunta')}" style="width: 100%; margin-bottom: 15px;" oninput="updateModalPreview()" required>
 
-                    <label style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; display: block;">Respuestas</label>
+                    <label style="color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; display: block;">${t('Respuestas')}</label>
                     <div class="edit-answers-container" style="display: flex; flex-direction: column; gap: 8px;">
                         ${q.answers.map((ans, aIdx) => `
                             <div style="display: flex; gap: 10px; align-items: center;">
@@ -104,7 +104,7 @@ function closeEditQuestionsModal() {
 
 function addQuestionToEditModal() {
     if (editingStudy.questions.length >= 4) {
-        alert("Máximo 4 preguntas permitidas.");
+        alert(t('Máximo 4 preguntas permitidas.'));
         return;
     }
     editingStudy.questions.push({
@@ -133,20 +133,20 @@ async function saveEditedQuestions() {
         const aTexts = Array.from(block.querySelectorAll('.edit-a-text')).map(i => i.value.trim()).filter(v => v);
 
         if (!qText || aTexts.length < 2) {
-            alert('Asegúrate de llenar todas las preguntas y al menos 2 respuestas por pregunta.');
+            alert(t('Asegúrate de llenar todas las preguntas y al menos 2 respuestas por pregunta.'));
             return;
         }
         newQuestions.push({ question: qText, answers: aTexts });
     }
 
     if (!editingStudy.creatives || editingStudy.creatives.length === 0) {
-        alert("Esta campaña no tiene creativos guardados para editar.");
+        alert(t('Esta campaña no tiene creativos guardados para editar.'));
         return;
     }
 
     const btn = document.querySelector('#edit-questions-modal .btn-primary');
     const oldBtnText = btn.innerText;
-    btn.innerText = "Actualizando...";
+    btn.innerText = t('Actualizando...');
     btn.disabled = true;
 
     // Generate new HTML for each creative
@@ -209,16 +209,16 @@ async function saveEditedQuestions() {
 
         const data = await res.json();
         if (data.success) {
-            alert('¡Preguntas actualizadas exitosamente en CM360 sin afectar tus tags!');
+            alert(t('¡Preguntas actualizadas exitosamente en CM360 sin afectar tus tags!'));
             window.location.reload();
         } else {
-            alert('Error al actualizar: ' + JSON.stringify(data));
+            alert(t('Error al actualizar: :error', { error: JSON.stringify(data) }));
             btn.innerText = oldBtnText;
             btn.disabled = false;
         }
     } catch (e) {
         console.error(e);
-        alert('Error de conexión');
+        alert(t('Error de conexión'));
         btn.innerText = oldBtnText;
         btn.disabled = false;
     }

@@ -25,7 +25,7 @@ class WelcomeUserMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Bienvenido a Brandlift Automate — Tu enlace de acceso',
+            subject: __('Bienvenido a Brandlift Automate — Tu enlace de acceso'),
         );
     }
 

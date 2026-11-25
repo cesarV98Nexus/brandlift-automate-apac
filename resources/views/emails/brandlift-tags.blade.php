@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <title>Tags BrandLift — {{ $study->campaign_name }}</title>
@@ -28,12 +28,12 @@
         </div>
         <div class="content">
             <p style="font-size: 14px; color: #475569; margin-bottom: 20px; line-height: 1.5;">
-                Se han generado los tags para el estudio de <strong>{{ $study->client_name ?: 'el anunciante' }}</strong> para la campaña <strong>{{ $study->campaign_name }}</strong>. En el archivo Excel adjunto encontrarás los scripts de tráfico completos y las especificaciones técnicas.
+                {!! __('Se han generado los tags para el estudio de <strong>:client</strong> para la campaña <strong>:campaign</strong>. En el archivo Excel adjunto encontrarás los scripts de tráfico completos y las especificaciones técnicas.', ['client' => e($study->client_name ?: __('el anunciante')), 'campaign' => e($study->campaign_name)]) !!}
             </p>
 
             @if(!empty($customMessage))
             <div class="message-box">
-<strong>Indicaciones y recomendaciones:</strong>
+<strong>{{ __('Indicaciones y recomendaciones:') }}</strong>
 {{ $customMessage }}
             </div>
             @endif
@@ -41,28 +41,28 @@
             @if($study->sheet_id)
             <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px 20px; margin-bottom: 24px;">
                 <strong style="color: #166534; font-size: 14px; display: block; margin-bottom: 4px;">
-                    📊 Hoja de Respuestas en Google Sheets
+                    📊 {{ __('Hoja de Respuestas en Google Sheets') }}
                 </strong>
                 <p style="color: #15803d; font-size: 13px; line-height: 1.4; margin: 0 0 10px 0;">
-                    Las respuestas y métricas recopiladas por este BrandLift se registran automáticamente en la siguiente hoja de cálculo en vivo:
+                    {{ __('Las respuestas y métricas recopiladas por este BrandLift se registran automáticamente en la siguiente hoja de cálculo en vivo:') }}
                 </p>
                 <a href="https://docs.google.com/spreadsheets/d/{{ $study->sheet_id }}/edit" target="_blank" style="display: inline-block; background-color: #16a34a; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-size: 13px; font-weight: 700;">
-                    Abrir Hoja de Google Sheets &rarr;
+                    {{ __('Abrir Hoja de Google Sheets') }} &rarr;
                 </a>
             </div>
             @endif
 
             <table class="meta-table">
                 <tr>
-                    <td class="label">Campaña</td>
+                    <td class="label">{{ __('Campaña') }}</td>
                     <td class="val"><strong>{{ $study->campaign_name }}</strong></td>
                 </tr>
                 <tr>
-                    <td class="label">Cliente / Anunciante</td>
-                    <td class="val">{{ $study->client_name ?: 'No especificado' }}</td>
+                    <td class="label">{{ __('Cliente / Anunciante') }}</td>
+                    <td class="val">{{ $study->client_name ?: __('No especificado') }}</td>
                 </tr>
                 <tr>
-                    <td class="label">Mercado</td>
+                    <td class="label">{{ __('Mercado') }}</td>
                     <td class="val"><span class="badge">{{ $study->market_name }} ({{ $study->market }})</span></td>
                 </tr>
                 <tr>
@@ -79,21 +79,21 @@
                                 <span class="badge" style="margin-right: 4px; margin-bottom: 2px;">{{ strtoupper($dsp) }}</span>
                             @endforeach
                         @else
-                            <span style="color: #94a3b8;">No especificado</span>
+                            <span style="color: #94a3b8;">{{ __('No especificado') }}</span>
                         @endif
                     </td>
                 </tr>
                 @if($study->end_date)
                 <tr>
-                    <td class="label">Finaliza</td>
+                    <td class="label">{{ __('Finaliza') }}</td>
                     <td class="val">{{ \Carbon\Carbon::parse($study->end_date)->format('d M Y') }}</td>
                 </tr>
                 @endif
                 @if($study->sheet_id)
                 <tr>
-                    <td class="label">Hoja de Respuestas</td>
+                    <td class="label">{{ __('Hoja de Respuestas') }}</td>
                     <td class="val">
-                        <a href="https://docs.google.com/spreadsheets/d/{{ $study->sheet_id }}/edit" target="_blank" style="color: #16a34a; font-weight: 600; text-decoration: underline;">Ver en Google Sheets</a>
+                        <a href="https://docs.google.com/spreadsheets/d/{{ $study->sheet_id }}/edit" target="_blank" style="color: #16a34a; font-weight: 600; text-decoration: underline;">{{ __('Ver en Google Sheets') }}</a>
                     </td>
                 </tr>
                 @endif
@@ -101,7 +101,7 @@
 
             <div style="text-align: center; margin-top: 24px;">
                 <a href="{{ route('brandlift.public-preview', $study->liquid_id) }}" class="btn-preview" target="_blank">
-                    Ver creativos en vivo
+                    {{ __('Ver creativos en vivo') }}
                 </a>
             </div>
         </div>

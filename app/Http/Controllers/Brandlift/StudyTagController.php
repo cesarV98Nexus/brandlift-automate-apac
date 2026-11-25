@@ -45,11 +45,11 @@ class StudyTagController extends Controller
                 }
             });
 
-            return response()->json(['success' => true, 'message' => 'Tags guardados exitosamente.']);
+            return response()->json(['success' => true, 'message' => __('Tags guardados exitosamente.')]);
         } catch (\Exception $e) {
             Log::error('Error guardando tags: '.$e->getMessage());
 
-            return response()->json(['success' => false, 'message' => 'Error guardando tags.'], 500);
+            return response()->json(['success' => false, 'message' => __('Error guardando tags.')], 500);
         }
     }
 
@@ -82,11 +82,11 @@ class StudyTagController extends Controller
         if (empty($validEmails)) {
             return response()->json([
                 'success' => false,
-                'message' => 'No se encontraron correos electrónicos válidos en la lista ingresada.',
+                'message' => __('No se encontraron correos electrónicos válidos en la lista ingresada.'),
             ], 422);
         }
 
-        $customMessage = $request->input('message') ?? 'Adjuntamos los tags generados para la implementación del estudio BrandLift.';
+        $customMessage = $request->input('message') ?? __('Adjuntamos los tags generados para la implementación del estudio BrandLift.');
 
         try {
             $excelContent = $this->generateTagsExcel($study);
@@ -107,7 +107,7 @@ class StudyTagController extends Controller
                 'user_id' => auth()->id(),
                 'changes_made' => [
                     'action' => 'send_tags',
-                    'description' => 'Tags enviados por correo a: '.implode(', ', $validEmails),
+                    'description' => __('Tags enviados por correo a: :emails', ['emails' => implode(', ', $validEmails)]),
                     'recipients' => $validEmails,
                     'user_name' => $user?->name ?? 'Usuario',
                     'timestamp' => now()->toIso8601String(),
@@ -116,7 +116,7 @@ class StudyTagController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Tags enviados exitosamente a '.count($validEmails).' destinatario(s).',
+                'message' => __('Tags enviados exitosamente a :count destinatario(s).', ['count' => count($validEmails)]),
                 'recipients' => $validEmails,
             ]);
         } catch (\Throwable $e) {
@@ -127,7 +127,7 @@ class StudyTagController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Hubo un error al enviar el correo con los tags: '.$e->getMessage(),
+                'message' => __('Hubo un error al enviar el correo con los tags: :error', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -139,6 +139,7 @@ class StudyTagController extends Controller
     {
         $campaign = htmlspecialchars($study->campaign_name, ENT_XML1, 'UTF-8');
         $client = htmlspecialchars($study->client_name ?: 'N/A', ENT_XML1, 'UTF-8');
+        $label = fn (string $text): string => htmlspecialchars(__($text), ENT_XML1, 'UTF-8');
         $market = htmlspecialchars($study->market_name.' ('.$study->market.')', ENT_XML1, 'UTF-8');
         $size = "{$study->creative_width}x{$study->creative_height}";
         $endDate = $study->end_date ? Carbon::parse($study->end_date)->format('d/m/Y') : 'N/A';
@@ -178,7 +179,7 @@ class StudyTagController extends Controller
           </Style>
          </Styles>'."\n";
 
-        $xml .= '<Worksheet ss:Name="Tags BrandLift">'."\n";
+        $xml .= '<Worksheet ss:Name="'.$label('Tags BrandLift').'">'."\n";
         $xml .= '<Table ss:DefaultRowHeight="20">'."\n";
         $xml .= '<Column ss:Width="140"/>'."\n";
         $xml .= '<Column ss:Width="220"/>'."\n";
@@ -189,29 +190,29 @@ class StudyTagController extends Controller
 
         // Info Header
         $xml .= '<Row><Cell ss:StyleID="Header" ss:MergeAcross="5"><Data ss:Type="String">WPP MEDIA SOLUTIONS — BRANDLIFT TAGS</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Campaña:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$campaign.'</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Cliente:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$client.'</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Mercado:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$market.'</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Dimensiones:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$size.'</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Finaliza:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$endDate.'</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Hoja Respuestas:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$sheetUrl.'</Data></Cell></Row>'."\n";
-        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">Vista Previa:</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$previewUrl.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Campaña:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$campaign.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Cliente:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$client.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Mercado:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$market.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Dimensiones:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$size.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Finaliza:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$endDate.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Hoja Respuestas:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$sheetUrl.'</Data></Cell></Row>'."\n";
+        $xml .= '<Row><Cell ss:StyleID="MetaLabel"><Data ss:Type="String">'.$label('Vista Previa:').'</Data></Cell><Cell ss:StyleID="MetaValue" ss:MergeAcross="4"><Data ss:Type="String">'.$previewUrl.'</Data></Cell></Row>'."\n";
         $xml .= '<Row></Row>'."\n";
 
         // Table Columns Header
         $xml .= '<Row ss:Height="25">'."\n";
-        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">Ítem / Pregunta</Data></Cell>'."\n";
-        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">Nombre Creativo</Data></Cell>'."\n";
-        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">Tipo Tag</Data></Cell>'."\n";
-        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">Placement ID</Data></Cell>'."\n";
-        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">Tag / Script</Data></Cell>'."\n";
-        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">URL de Vista Previa</Data></Cell>'."\n";
+        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">'.$label('Ítem / Pregunta').'</Data></Cell>'."\n";
+        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">'.$label('Nombre Creativo').'</Data></Cell>'."\n";
+        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">'.$label('Tipo Tag').'</Data></Cell>'."\n";
+        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">'.$label('Placement ID').'</Data></Cell>'."\n";
+        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">'.$label('Tag / Script').'</Data></Cell>'."\n";
+        $xml .= '<Cell ss:StyleID="Header"><Data ss:Type="String">'.$label('URL de Vista Previa').'</Data></Cell>'."\n";
         $xml .= '</Row>'."\n";
 
         // Rows
         if ($tags && $tags->isNotEmpty()) {
             foreach ($tags as $tag) {
-                $item = $tag->question_number ? "Pregunta #{$tag->question_number}" : 'General';
+                $item = $tag->question_number ? __('Pregunta #:number', ['number' => $tag->question_number]) : __('General');
                 $crName = htmlspecialchars((string) ($tag->creative_name ?: $study->campaign_name), ENT_XML1, 'UTF-8');
                 $type = htmlspecialchars((string) ($tag->tag_type ?: 'Standard'), ENT_XML1, 'UTF-8');
                 $placement = htmlspecialchars((string) ($tag->placement_id ?: 'N/A'), ENT_XML1, 'UTF-8');
@@ -229,11 +230,11 @@ class StudyTagController extends Controller
         } else {
             foreach ($study->questions as $q) {
                 $xml .= '<Row ss:Height="40">'."\n";
-                $xml .= '<Cell><Data ss:Type="String">Pregunta #'.$q->question_number.'</Data></Cell>'."\n";
+                $xml .= '<Cell><Data ss:Type="String">'.__('Pregunta #:number', ['number' => $q->question_number]).'</Data></Cell>'."\n";
                 $xml .= '<Cell><Data ss:Type="String">'.$campaign.'_Q'.$q->question_number.'</Data></Cell>'."\n";
                 $xml .= '<Cell><Data ss:Type="String">HTML5 In-App/Web</Data></Cell>'."\n";
                 $xml .= '<Cell><Data ss:Type="String">N/A</Data></Cell>'."\n";
-                $xml .= '<Cell ss:StyleID="TagCell"><Data ss:Type="String">Vista interactiva disponible en enlace de previsualización</Data></Cell>'."\n";
+                $xml .= '<Cell ss:StyleID="TagCell"><Data ss:Type="String">'.$label('Vista interactiva disponible en enlace de previsualización').'</Data></Cell>'."\n";
                 $xml .= '<Cell><Data ss:Type="String">'.$previewUrl.'</Data></Cell>'."\n";
                 $xml .= '</Row>'."\n";
             }

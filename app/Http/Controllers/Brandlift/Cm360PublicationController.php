@@ -67,7 +67,7 @@ class Cm360PublicationController extends Controller
                         'cm360_pushed_at' => $result['success'] ? now() : null,
                         'cm360_campaign_id' => $campaignId,
                         'status' => $result['success'] ? 'pushed' : 'error',
-                        'error_message' => $result['success'] ? null : ($result['message'] ?? 'Falló la sincronización con Google Campaign Manager 360'),
+                        'error_message' => $result['success'] ? null : ($result['message'] ?? __('Falló la sincronización con Google Campaign Manager 360')),
                         'cm360_tags' => $result['success'] ? json_encode($result['results']) : null,
                     ]);
 
@@ -89,13 +89,13 @@ class Cm360PublicationController extends Controller
             if ($studyId = $request->input('study_id')) {
                 BrandliftStudy::where('id', $studyId)->update([
                     'status' => 'error',
-                    'error_message' => 'Error de conexión con Google Campaign Manager 360: '.$e->getMessage(),
+                    'error_message' => __('Error de conexión con Google Campaign Manager 360: :error', ['error' => $e->getMessage()]),
                 ]);
             }
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error interno al conectar con Campaign Manager 360: '.$e->getMessage(),
+                'message' => __('Error interno al conectar con Campaign Manager 360: :error', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -123,7 +123,7 @@ class Cm360PublicationController extends Controller
         if (empty($profileId) || empty($advertiserId) || empty($siteId)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Faltan parámetros de CM360 (Perfil, Anunciante o Sitio). Por favor proporciónalos para sincronizar.',
+                'message' => __('Faltan parámetros de CM360 (Perfil, Anunciante o Sitio). Por favor proporciónalos para sincronizar.'),
                 'missing_fields' => [
                     'profile_id' => empty($profileId),
                     'advertiser_id' => empty($advertiserId),
@@ -165,7 +165,7 @@ class Cm360PublicationController extends Controller
         if (empty($creatives)) {
             return response()->json([
                 'success' => false,
-                'message' => 'No hay creativos HTML almacenados para este estudio. Abre el configurador para regenerarlos.',
+                'message' => __('No hay creativos HTML almacenados para este estudio. Abre el configurador para regenerarlos.'),
             ], 422);
         }
 
@@ -204,18 +204,18 @@ class Cm360PublicationController extends Controller
                     'user_id' => auth()->id(),
                     'changes_made' => [
                         'action' => 'retry_sync',
-                        'description' => 'Sincronización con CM360 completada exitosamente desde el panel de resolución',
+                        'description' => __('Sincronización con CM360 completada exitosamente desde el panel de resolución'),
                         'user_name' => auth()->user()?->name ?? 'Usuario',
                     ],
                 ]);
 
                 return response()->json([
                     'success' => true,
-                    'message' => '¡Sincronización completada exitosamente!',
+                    'message' => __('¡Sincronización completada exitosamente!'),
                     'study' => $study->fresh(),
                 ]);
             } else {
-                $errMsg = $result['message'] ?? 'Falló la sincronización con Google Campaign Manager 360';
+                $errMsg = $result['message'] ?? __('Falló la sincronización con Google Campaign Manager 360');
                 $study->update([
                     'error_message' => $errMsg,
                     'status' => 'error',
@@ -227,7 +227,7 @@ class Cm360PublicationController extends Controller
                 ], 500);
             }
         } catch (\Exception $e) {
-            $errMsg = 'Error de conexión con CM360: '.$e->getMessage();
+            $errMsg = __('Error de conexión con CM360: :error', ['error' => $e->getMessage()]);
             $study->update([
                 'error_message' => $errMsg,
                 'status' => 'error',

@@ -29,7 +29,7 @@ class MagicLinkEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Tu enlace de acceso para Brandlift Automate',
+            subject: __('Tu enlace de acceso para Brandlift Automate'),
         );
     }
 

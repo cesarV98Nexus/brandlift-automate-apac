@@ -17,7 +17,7 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
 
     protected function failureMessage(): string
     {
-        return 'Datos inválidos para guardar el brandlift.';
+        return __('Datos inválidos para guardar el brandlift.');
     }
 
     /**
@@ -71,7 +71,7 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
                 function (string $attribute, mixed $value, Closure $fail): void {
                     $clean = strtolower(str_replace([' ', '_', '-'], '', (string) $value));
                     if (in_array($clean, ['adexposed', 'control'])) {
-                        $fail("No es necesario agregar '{$value}' como audiencia, ya que la plataforma las genera automáticamente por defecto.");
+                        $fail(__("No es necesario agregar ':value' como audiencia, ya que la plataforma las genera automáticamente por defecto.", ['value' => $value]));
                     }
                 },
             ],
@@ -91,9 +91,9 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
     public function messages(): array
     {
         return [
-            'end_date.after_or_equal' => 'La fecha de finalización no puede ser una fecha pasada.',
-            'audiences.*.required' => 'No se permiten grupos de audiencia con nombres vacíos.',
-            'audiences.*.distinct' => 'No se pueden repetir los nombres de los grupos de audiencia.',
+            'end_date.after_or_equal' => __('La fecha de finalización no puede ser una fecha pasada.'),
+            'audiences.*.required' => __('No se permiten grupos de audiencia con nombres vacíos.'),
+            'audiences.*.distinct' => __('No se pueden repetir los nombres de los grupos de audiencia.'),
         ];
     }
 }

@@ -3,7 +3,7 @@ function exportReportsTableToExcel() {
     if (!table) return;
 
     const rows = [];
-    const headers = ['Mercado', 'Cliente', 'Campaña', 'Preguntas', 'DSPs', 'Fecha Fin', 'Estado'];
+    const headers = [t('Mercado'), t('Cliente'), t('Campaña'), t('Preguntas'), 'DSPs', t('Fecha Fin'), t('Estado')];
     rows.push(headers);
 
     const trs = table.querySelectorAll('tbody tr');
@@ -24,7 +24,7 @@ function exportReportsTableToExcel() {
     });
 
     if (rows.length <= 1) {
-        alert('No hay datos disponibles para exportar.');
+        alert(t('No hay datos disponibles para exportar.'));
         return;
     }
 

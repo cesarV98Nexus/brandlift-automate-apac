@@ -105,16 +105,16 @@ class StudyCreativeController extends Controller
                         $dbCreative->update(['creative_html' => $newHtml]);
                         $updatedCount++;
                     } catch (\Exception $e) {
-                        $errors[] = "Error en Q{$qNum}: ".$e->getMessage();
+                        $errors[] = __('Error en Q:number: :error', ['number' => $qNum, 'error' => $e->getMessage()]);
                         Log::error("Failed to update creative Q{$qNum}", ['error' => $e->getMessage()]);
                     }
                 }
             }
 
             if (empty($errors)) {
-                return response()->json(['success' => true, 'message' => "Creativos actualizados exitosamente ($updatedCount)"]);
+                return response()->json(['success' => true, 'message' => __('Creativos actualizados exitosamente (:count)', ['count' => $updatedCount])]);
             } else {
-                return response()->json(['success' => false, 'message' => 'Algunos creativos fallaron al actualizar', 'errors' => $errors], 500);
+                return response()->json(['success' => false, 'message' => __('Algunos creativos fallaron al actualizar'), 'errors' => $errors], 500);
             }
 
         } catch (\Exception $e) {
@@ -125,7 +125,7 @@ class StudyCreativeController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error interno al actualizar en CM360: '.$e->getMessage(),
+                'message' => __('Error interno al actualizar en CM360: :error', ['error' => $e->getMessage()]),
             ], 500);
         }
     }

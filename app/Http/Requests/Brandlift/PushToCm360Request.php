@@ -20,7 +20,7 @@ class PushToCm360Request extends BrandliftJsonRequest
 
     protected function failureMessage(): string
     {
-        return 'Datos de entrada inválidos';
+        return __('Datos de entrada inválidos');
     }
 
     /**

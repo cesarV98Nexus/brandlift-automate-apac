@@ -38,7 +38,7 @@ class StudySheetController extends Controller
                 return response()->json([
                     'success' => false,
                     'duplicate' => true,
-                    'message' => "Ya existe un Brand Lift activo registrado con el nombre '{$campaignName}' para este cliente y mercado.",
+                    'message' => __("Ya existe un Brand Lift activo registrado con el nombre ':name' para este cliente y mercado.", ['name' => $campaignName]),
                 ], 409);
             }
 
@@ -57,7 +57,7 @@ class StudySheetController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Error al crear el Sheet: '.$e->getMessage(),
+                'message' => __('Error al crear el Sheet: :error', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -86,7 +86,7 @@ class StudySheetController extends Controller
             } catch (\Exception $e) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Error al crear la hoja de cálculo en Google Drive: '.$e->getMessage(),
+                    'message' => __('Error al crear la hoja de cálculo en Google Drive: :error', ['error' => $e->getMessage()]),
                 ], 500);
             }
         }
@@ -104,14 +104,14 @@ class StudySheetController extends Controller
             'user_id' => auth()->id(),
             'changes_made' => [
                 'action' => 'link_sheet',
-                'description' => "Hoja de cálculo vinculada: {$sheetId}",
+                'description' => __('Hoja de cálculo vinculada: :id', ['id' => $sheetId]),
                 'user_name' => auth()->user()?->name ?? 'Usuario',
             ],
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => '¡Hoja de Google Sheets vinculada exitosamente!',
+            'message' => __('¡Hoja de Google Sheets vinculada exitosamente!'),
             'sheet_id' => $sheetId,
             'sheet_url' => "https://docs.google.com/spreadsheets/d/{$sheetId}",
             'study' => $study->fresh(),

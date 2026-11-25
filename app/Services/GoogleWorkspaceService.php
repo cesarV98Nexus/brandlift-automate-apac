@@ -34,7 +34,7 @@ class GoogleWorkspaceService
         $credentialsPath = storage_path('app/oauth_client_credentials.json');
 
         if (! file_exists($credentialsPath)) {
-            throw new Exception('Google OAuth Client JSON no encontrado en storage/app/oauth_client_credentials.json');
+            throw new Exception(__('Google OAuth Client JSON no encontrado en storage/app/oauth_client_credentials.json'));
         }
 
         $this->client->setAuthConfig($credentialsPath);
@@ -46,7 +46,7 @@ class GoogleWorkspaceService
             $accessToken = json_decode(file_get_contents($tokenPath), true);
             $this->client->setAccessToken($accessToken);
         } else {
-            throw new Exception('Token de Google no generado. Debes correr "php artisan google:auth" primero.');
+            throw new Exception(__('Token de Google no generado. Debes correr "php artisan google:auth" primero.'));
         }
 
         // Auto-refresh token if expired
@@ -55,7 +55,7 @@ class GoogleWorkspaceService
                 $this->client->fetchAccessTokenWithRefreshToken($this->client->getRefreshToken());
                 file_put_contents($tokenPath, json_encode($this->client->getAccessToken()));
             } else {
-                throw new Exception('El token de Google ha expirado y no tiene Refresh Token. Por favor, borra google_refresh_token.json y vuelve a correr php artisan google:auth');
+                throw new Exception(__('El token de Google ha expirado y no tiene Refresh Token. Por favor, borra google_refresh_token.json y vuelve a correr php artisan google:auth'));
             }
         }
 

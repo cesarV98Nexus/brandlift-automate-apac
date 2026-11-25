@@ -107,7 +107,7 @@ class CampaignManagerService
 
                 return [
                     'success' => false,
-                    'message' => 'Error al configurar la campaña en CM360: '.$e->getMessage(),
+                    'message' => __('Error al configurar la campaña en CM360: :error', ['error' => $e->getMessage()]),
                     'results' => [],
                 ];
             }
@@ -115,7 +115,7 @@ class CampaignManagerService
             // campaignId es obligatorio para Placements y Ads en CM360
             return [
                 'success' => false,
-                'message' => 'El nombre de la campaña es obligatorio. CM360 requiere un Campaign ID para crear Placements y Ads.',
+                'message' => __('El nombre de la campaña es obligatorio. CM360 requiere un Campaign ID para crear Placements y Ads.'),
                 'results' => [],
             ];
         }
@@ -226,12 +226,12 @@ class CampaignManagerService
 
             try {
                 // Step 1: Create a .zip file containing the HTML as index.html
-                $currentStep = 'Crear archivo ZIP';
+                $currentStep = __('Crear archivo ZIP');
                 $zipPath = $this->packager->packageCreative($html);
                 Log::info("CM360 Q{$questionNum}: ZIP created", ['path' => $zipPath]);
 
                 // Step 2: Upload the zip as a creative asset
-                $currentStep = 'Subir asset creativo';
+                $currentStep = __('Subir asset creativo');
                 $assetResponse = $this->uploadCreativeAsset(
                     $profileId,
                     $advertiserId,
@@ -241,7 +241,7 @@ class CampaignManagerService
                 Log::info("CM360 Q{$questionNum}: Asset uploaded", ['asset' => $assetResponse->getAssetIdentifier()->getName()]);
 
                 // Step 3: Create the creative resource
-                $currentStep = 'Crear creativo';
+                $currentStep = __('Crear creativo');
                 $creativeResponse = $this->createCreative(
                     $profileId,
                     $advertiserId,
@@ -255,14 +255,14 @@ class CampaignManagerService
                 Log::info("CM360 Q{$questionNum}: Creative created", ['id' => $creativeId]);
 
                 // Step 3.5: Associate Creative with Campaign (Required to add to Ad)
-                $currentStep = 'Asociar creativo con campaña';
+                $currentStep = __('Asociar creativo con campaña');
                 $association = new CampaignCreativeAssociation;
                 $association->setCreativeId($creativeId);
                 $this->service->campaignCreativeAssociations->insert($profileId, $campaignId, $association);
                 Log::info("CM360 Q{$questionNum}: Creative associated with campaign", ['campaignId' => $campaignId]);
 
                 // Step 4: Create Placement
-                $currentStep = 'Crear placement';
+                $currentStep = __('Crear placement');
                 $placementResponse = $this->createPlacement(
                     $profileId,
                     $advertiserId,
@@ -275,7 +275,7 @@ class CampaignManagerService
                 $placementId = $placementResponse->getId();
 
                 // Step 4.5: Ensure this Placement has an active Default Ad assigned immediately
-                $currentStep = 'Garantizar Default Ad activo para el placement';
+                $currentStep = __('Garantizar Default Ad activo para el placement');
                 $this->ensureDefaultAdForPlacement(
                     $profileId,
                     $advertiserId,
@@ -288,7 +288,7 @@ class CampaignManagerService
                 );
 
                 // Step 5: Create Ad (links Creative to Placement)
-                $currentStep = 'Crear ad';
+                $currentStep = __('Crear ad');
                 $adResponse = $this->createAd(
                     $profileId,
                     $advertiserId,
@@ -302,7 +302,7 @@ class CampaignManagerService
                 Log::info("CM360 Q{$questionNum}: Ad created", ['id' => $adResponse->getId()]);
 
                 // Step 6: Generate Ad Tags
-                $currentStep = 'Generar ad tags';
+                $currentStep = __('Generar ad tags');
                 $adTags = $this->generateAdTags($profileId, $campaignId, $placementId);
                 Log::info("CM360 Q{$questionNum}: Ad tags generated", ['count' => count($adTags)]);
 
@@ -332,7 +332,7 @@ class CampaignManagerService
                     'creative_id' => null,
                     'creative_name' => $name,
                     'status' => 'error',
-                    'error' => "Error en '{$currentStep}': ".$e->getMessage(),
+                    'error' => __("Error en ':step': :error", ['step' => $currentStep, 'error' => $e->getMessage()]),
                 ];
             } finally {
                 // Always cleanup temp zip file
@@ -351,13 +351,13 @@ class CampaignManagerService
 
         // Build detailed message
         if ($allSuccess) {
-            $message = 'Creativos subidos y tags generados exitosamente';
+            $message = __('Creativos subidos y tags generados exitosamente');
         } else {
             $errorDetails = collect($results)
                 ->where('status', 'error')
                 ->map(fn ($r) => "Q{$r['question_number']}: {$r['error']}")
                 ->implode(' | ');
-            $message = "{$failedCount} de {$totalCount} creativos fallaron al subirse a CM360. Detalle: {$errorDetails}";
+            $message = __(':failed de :total creativos fallaron al subirse a CM360. Detalle: :details', ['failed' => $failedCount, 'total' => $totalCount, 'details' => $errorDetails]);
         }
 
         return [
@@ -1078,12 +1078,12 @@ class CampaignManagerService
                     $this->service->ads->update($profileId, $ad);
                     $updatedAds++;
                 } catch (\Exception $ae) {
-                    $errors[] = "Error al actualizar Ad {$ad->getId()}: ".$ae->getMessage();
+                    $errors[] = __('Error al actualizar Ad :id: :error', ['id' => $ad->getId(), 'error' => $ae->getMessage()]);
                     Log::warning("Could not toggle ad {$ad->getId()} in CM360: ".$ae->getMessage());
                 }
             }
         } catch (\Exception $e) {
-            $errors[] = 'Error al listar Ads de la campaña: '.$e->getMessage();
+            $errors[] = __('Error al listar Ads de la campaña: :error', ['error' => $e->getMessage()]);
             Log::error("Could not list ads for campaign {$campaignId}: ".$e->getMessage());
         }
 

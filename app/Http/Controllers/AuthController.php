@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         if ($user) {
             if ($user->status === 'inactive') {
-                return back()->withErrors(['email' => 'Tu cuenta está inactiva. Contacta al equipo de Creative Services.']);
+                return back()->withErrors(['email' => __('Tu cuenta está inactiva. Contacta al equipo de Creative Services.')]);
             }
 
             // Generate a signed URL valid for 15 minutes
@@ -41,20 +41,20 @@ class AuthController extends Controller
             // Send email
             Mail::to($user->email)->send(new MagicLinkEmail($url));
 
-            return back()->with('success', 'Te hemos enviado un link de acceso a la plataforma');
+            return back()->with('success', __('Te hemos enviado un link de acceso a la plataforma'));
         }
 
-        return back()->withErrors(['email' => 'No estás registrado en la plataforma, contacta al equipo de Creative Services']);
+        return back()->withErrors(['email' => __('No estás registrado en la plataforma, contacta al equipo de Creative Services')]);
     }
 
     public function loginWithMagicLink(Request $request, User $user)
     {
         if (! $request->hasValidSignature()) {
-            abort(401, 'El enlace ha expirado o es inválido.');
+            abort(401, __('El enlace ha expirado o es inválido.'));
         }
 
         if ($user->status === 'inactive') {
-            abort(403, 'Tu cuenta se encuentra inactiva. Contacta al administrador.');
+            abort(403, __('Tu cuenta se encuentra inactiva. Contacta al administrador.'));
         }
 
         $user->update(['last_login_at' => now()]);
@@ -69,11 +69,11 @@ class AuthController extends Controller
         $user = User::where('login_token', $token)->first();
 
         if (! $user) {
-            return redirect()->route('login')->withErrors(['email' => 'El enlace o token de acceso directo es inválido.']);
+            return redirect()->route('login')->withErrors(['email' => __('El enlace o token de acceso directo es inválido.')]);
         }
 
         if ($user->status === 'inactive') {
-            return redirect()->route('login')->withErrors(['email' => 'Tu cuenta se encuentra inactiva. Contacta al administrador.']);
+            return redirect()->route('login')->withErrors(['email' => __('Tu cuenta se encuentra inactiva. Contacta al administrador.')]);
         }
 
         $user->update(['last_login_at' => now()]);
@@ -89,7 +89,7 @@ class AuthController extends Controller
         $user = auth()->user();
 
         if ($market && $user && ! $user->hasMarket($market) && ! $user->hasGlobalAccess()) {
-            return response()->json(['success' => false, 'message' => 'Mercado no autorizado.'], 403);
+            return response()->json(['success' => false, 'message' => __('Mercado no autorizado.')], 403);
         }
 
         session(['active_market' => $market ?: null]);

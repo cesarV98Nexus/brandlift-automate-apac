@@ -15,7 +15,7 @@ class SendTagsEmailRequest extends BrandliftJsonRequest
 
     protected function failureMessage(): string
     {
-        return 'Por favor indica los correos electrónicos destinatarios.';
+        return __('Por favor indica los correos electrónicos destinatarios.');
     }
 
     /**
