@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BrandliftPlatform;
 use App\Models\BrandliftStudy;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -34,26 +35,21 @@ class ReportController extends Controller
             });
         }
 
+        if ($platform = BrandliftPlatform::tryFrom((string) $request->input('platform'))) {
+            $query->where('platform', $platform);
+        }
+
         if ($status = $request->input('status')) {
             if ($status === 'active') {
-                $query->where(function ($q) {
-                    $q->where('cm360_pushed', true)
-                        ->orWhereIn('status', ['pushed', 'cm360_pushed']);
-                })->where(function ($q) {
+                $query->completed()->where(function ($q) {
                     $q->whereNull('end_date')
                         ->orWhereDate('end_date', '>=', now()->toDateString());
                 });
             } elseif ($status === 'finished') {
-                $query->where(function ($q) {
-                    $q->where('cm360_pushed', true)
-                        ->orWhereIn('status', ['pushed', 'cm360_pushed']);
-                })->whereNotNull('end_date')
+                $query->completed()->whereNotNull('end_date')
                     ->whereDate('end_date', '<', now()->toDateString());
             } elseif ($status === 'pushed') {
-                $query->where(function ($q) {
-                    $q->where('cm360_pushed', true)
-                        ->orWhereIn('status', ['pushed', 'cm360_pushed']);
-                });
+                $query->completed();
             } else {
                 $query->where('status', $status);
             }
@@ -81,7 +77,7 @@ class ReportController extends Controller
 
         // Calculate KPIs
         $totalStudies = $allStudies->count();
-        $totalPushed = $allStudies->filter(fn ($s) => $s->cm360_pushed || in_array($s->status, ['pushed', 'cm360_pushed']))->count();
+        $totalPushed = $allStudies->filter(fn (BrandliftStudy $s) => $s->isCompleted())->count();
         $totalQuestions = $allStudies->sum('question_count');
         $totalCreatives = $allStudies->sum(fn ($s) => $s->creatives->count());
 
@@ -91,7 +87,7 @@ class ReportController extends Controller
             ->groupBy(fn ($s) => trim((string) $s->client_name))
             ->map(function ($group, $client) use ($totalStudies) {
                 $count = $group->count();
-                $pushed = $group->filter(fn ($s) => $s->cm360_pushed || in_array($s->status, ['pushed', 'cm360_pushed']))->count();
+                $pushed = $group->filter(fn (BrandliftStudy $s) => $s->isCompleted())->count();
 
                 return [
                     'name' => $client,
@@ -112,7 +108,7 @@ class ReportController extends Controller
                 'code' => $market,
                 'name' => $first ? $first->market_name : $market,
                 'count' => $group->count(),
-                'pushed' => $group->where('cm360_pushed', true)->count(),
+                'pushed' => $group->filter(fn (BrandliftStudy $s) => $s->isCompleted())->count(),
             ];
         })->sortByDesc('count')->values();
 
@@ -172,6 +168,6 @@ class ReportController extends Controller
             'dspCounts',
             'statusCounts',
             'availableMarkets'
-        ));
+        ) + ['platforms' => BrandliftPlatform::cases()]);
     }
 }

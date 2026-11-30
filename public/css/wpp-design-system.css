@@ -699,3 +699,30 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     background: var(--wpp-navy);
     color: var(--wpp-white);
 }
+
+/* ===== PLATFORM BADGE (ZIP / CM360 / DV360) ===== */
+.platform-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.platform-badge--zip {
+    background: rgba(147, 223, 227, 0.25);
+    color: #0e6e74;
+}
+
+.platform-badge--cm360 {
+    background: rgba(0, 0, 80, 0.08);
+    color: var(--wpp-navy);
+}
+
+.platform-badge--dv360 {
+    background: rgba(176, 244, 103, 0.25);
+    color: #3d7a0a;
+}

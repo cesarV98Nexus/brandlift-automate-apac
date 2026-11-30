@@ -17,6 +17,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Delivery platforms
+    |--------------------------------------------------------------------------
+    |
+    | Destinations offered in the first step of the creation wizard (see
+    | App\Enums\BrandliftPlatform). Disabled platforms are shown as
+    | "coming soon" and rejected by the API.
+    |
+    */
+
+    'platforms' => [
+        'zip' => ['enabled' => true],
+        'cm360' => ['enabled' => true],
+        'dv360' => ['enabled' => (bool) env('BRANDLIFT_DV360_ENABLED', false)],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Markets
     |--------------------------------------------------------------------------
     |

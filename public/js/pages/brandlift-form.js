@@ -257,10 +257,65 @@ async function submitFormSendTags() {
     }
 }
 
+// ===== WIZARD STEPS & DELIVERY PLATFORMS =====
+const STEP = { PLATFORM: 1, INFO: 2, QUESTIONS: 3 };
+
+const STEP_NEXT_BUTTONS = {
+    [STEP.PLATFORM]: '#btn-next-platform',
+    [STEP.INFO]: '#btn-next-info',
+    [STEP.QUESTIONS]: '#btn-create',
+};
+
+/**
+ * Per-platform behaviour of the wizard. Adding a destination (e.g. DV360) means adding an
+ * entry here, a `deliver` implementation and the `data-platform-only` blocks it needs in the view.
+ */
+const PLATFORM_FLOWS = {
+    zip: {
+        label: 'ZIPs',
+        requiresAdServerFields: false,
+        needsBackupImage: false,
+        createLabel: t('Crear & Generar ZIP'),
+        overlaySteps: {
+            3: [t('Empaquetado ZIP'), t('Un ZIP HTML5 por variante, listo para cualquier ad server')],
+            4: [t('Descarga'), t('Descarga del ZIP con todos los creativos')],
+        },
+        deliver: (ctx) => deliverAsZip(ctx),
+    },
+    cm360: {
+        label: 'CM360',
+        requiresAdServerFields: true,
+        needsBackupImage: true,
+        createLabel: t('Crear & Cargar'),
+        overlaySteps: {
+            3: [t('Despliegue en CM360'), t('Campaña, Placements, Creativos y Anuncios')],
+            4: [t('Tags'), t('Generación de tags y exportación de excel')],
+        },
+        deliver: (ctx) => deliverToCm360(ctx),
+    },
+    dv360: {
+        label: 'DV360',
+        requiresAdServerFields: false,
+        needsBackupImage: false,
+        fixedDsps: ['DV360'],
+        createLabel: t('Crear & Cargar'),
+        overlaySteps: {
+            3: [t('Despliegue en DV360'), t('Carga de creativos en Display & Video 360')],
+            4: [t('Finalización'), t('Confirmación de creativos cargados')],
+        },
+        deliver: () => { throw new Error(t('La integración con DV360 aún no está disponible.')); },
+    },
+};
+
+function currentFlow() {
+    return PLATFORM_FLOWS[state.platform] || null;
+}
+
 // ===== STATE =====
 const state = {
-    currentStep: 1,
-    totalSteps: 2,
+    currentStep: STEP.PLATFORM,
+    totalSteps: 3,
+    platform: null,
     questionCount: 1,
     selectedSize: { width: 300, height: 250 },
     generatedHTML: { 1: '', 2: '' },
@@ -394,7 +449,7 @@ function updateViewportHeight() {
 $$('.ruixen-step-item, .step-item').forEach(item => {
     item.addEventListener('click', () => {
         const target = parseInt(item.dataset.step);
-        if (state.currentStep === 1 && target > 1) {
+        if (state.currentStep === STEP.INFO && target > STEP.INFO) {
             const groupValidation = validateGroups(true);
             if (!groupValidation.isValid) {
                 if (groupValidation.hasReserved) {
@@ -404,7 +459,7 @@ $$('.ruixen-step-item, .step-item').forEach(item => {
                 } else {
                     showToast(t('No se pueden repetir los nombres de los grupos de audiencia'), true);
                 }
-                goToField(1, 'audiences');
+                goToField(STEP.INFO, 'audiences');
                 return;
             }
         }
@@ -416,7 +471,11 @@ $$('.ruixen-step-item, .step-item').forEach(item => {
 });
 
 // ===== BUTTON NAVIGATION =====
-$('#btn-next-1').addEventListener('click', () => {
+$('#btn-next-platform').addEventListener('click', () => {
+    if (isStepComplete(STEP.PLATFORM)) goToStep(STEP.INFO);
+});
+$('#btn-back-info').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); goToStep(STEP.PLATFORM); });
+$('#btn-next-info').addEventListener('click', () => {
     const groupValidation = validateGroups(true);
     if (!groupValidation.isValid) {
         if (groupValidation.hasReserved) {
@@ -428,7 +487,7 @@ $('#btn-next-1').addEventListener('click', () => {
         } else {
             showToast(t('No se pueden repetir los nombres de los grupos de audiencia'), true);
         }
-        goToField(1, 'audiences');
+        goToField(STEP.INFO, 'audiences');
         return;
     }
     const endDate = $('#bl-end-date-step1').value;
@@ -437,9 +496,9 @@ $('#btn-next-1').addEventListener('click', () => {
         showToast(t('La fecha de finalización no puede ser una fecha pasada'), true);
         return;
     }
-    goToStep(2);
+    goToStep(STEP.QUESTIONS);
 });
-$('#btn-back-2').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); goToStep(1); });
+$('#btn-back-questions').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); goToStep(STEP.INFO); });
 
 // ===== VALIDATE QUESTIONS AND ANSWERS =====
 function validateQuestionsAndAnswers(showErrors = false) {
@@ -751,19 +810,28 @@ for (let i = 1; i <= 4; i++) {
 
 // ===== CHECK STEP COMPLETION =====
 function isStepComplete(stepNum) {
-    if (stepNum === 1) {
+    if (stepNum === STEP.PLATFORM) {
+        return !!currentFlow();
+    }
+    if (stepNum === STEP.INFO) {
+        const flow = currentFlow();
+        if (!flow) return false;
         const market = $('#bl-market-step1').value || ($('#bl-market-hidden-val')?.value || '');
         const client = $('#bl-client-step1').value.trim();
         const endDate = $('#bl-end-date-step1').value;
         const campaign = $('#bl-campaign-name-step1').value.trim();
         const investment = $('#bl-investment-step1').value.trim();
-        const profileId = $('#cm360-profile-id').value.trim();
-        const advertiserId = $('#cm360-advertiser-id').value.trim();
         const today = new Date().toLocaleDateString('en-CA');
         const isDateValid = endDate && (endDate >= today || !!state.studyId);
-        return !window.cm360MatrixLoading && market && state.dpsSelections.length > 0 && client && isDateValid && campaign && investment && profileId && advertiserId && !hasGroupErrors();
+        const commonComplete = market && state.dpsSelections.length > 0 && client && isDateValid && campaign && investment && !hasGroupErrors();
+        if (!flow.requiresAdServerFields) {
+            return !!commonComplete;
+        }
+        const profileId = $('#cm360-profile-id').value.trim();
+        const advertiserId = $('#cm360-advertiser-id').value.trim();
+        return !!(commonComplete && !window.cm360MatrixLoading && profileId && advertiserId);
     }
-    if (stepNum === 2) {
+    if (stepNum === STEP.QUESTIONS) {
         return validateQuestionsAndAnswers(false).isValid;
     }
     return true;
@@ -771,7 +839,7 @@ function isStepComplete(stepNum) {
 
 function checkStepCompletion(questionNum) {
     if (state.creationCompleted) return;
-    const complete = isStepComplete(2);
+    const complete = isStepComplete(STEP.QUESTIONS);
     const btnNext = $(`#btn-create`);
 
     if (btnNext) {
@@ -784,12 +852,10 @@ function checkStepCompletion(questionNum) {
 }
 
 function validateCurrentStep() {
-    if (state.creationCompleted && state.currentStep === 2) return;
-    if (state.currentStep >= 1 && state.currentStep <= 2) {
-        const btnNext = state.currentStep === 1 ? $('#btn-next-1') : $('#btn-create');
-        if (btnNext) {
-            btnNext.disabled = !isStepComplete(state.currentStep);
-        }
+    if (state.creationCompleted && state.currentStep === STEP.QUESTIONS) return;
+    const btnNext = $(STEP_NEXT_BUTTONS[state.currentStep] || '');
+    if (btnNext) {
+        btnNext.disabled = !isStepComplete(state.currentStep);
     }
 }
 
@@ -843,7 +909,9 @@ function cancelAutoAdvance(questionNum) {
 
 $('#bl-market-step1').addEventListener('change', () => {
     populateSummary();
-    syncCm360MatrixForMarket({ resetSelection: !window.isInitializingEditMode });
+    if (state.platform === 'cm360') {
+        syncCm360MatrixForMarket({ resetSelection: !window.isInitializingEditMode });
+    }
 });
 $$('.dps-checkbox').forEach(cb => {
     cb.addEventListener('change', () => {
@@ -1178,7 +1246,7 @@ function populateSummary() {
     // === NODE 1: Campaña y Anunciante ===
     const isStep1BasicDone = Boolean(campaign && client && market && endDate);
     let node1State = 'is-active';
-    if (state.currentStep > 1) {
+    if (state.currentStep > STEP.INFO) {
         node1State = 'is-completed';
     } else if (isStep1BasicDone) {
         node1State = 'is-completed';
@@ -1186,6 +1254,7 @@ function populateSummary() {
 
     const node1Title = campaign ? escapeHtml(campaign) : t('Campaña y Anunciante');
     const node1SubParts = [];
+    if (currentFlow()) node1SubParts.push(`<span class="platform-badge platform-badge--${state.platform}">${escapeHtml(currentFlow().label)}</span>`);
     node1SubParts.push(client ? escapeHtml(client) : t('Sin anunciante'));
     if (market) node1SubParts.push(escapeHtml(market));
     if (campaignObjective) node1SubParts.push(escapeHtml(campaignObjective));
@@ -1197,7 +1266,7 @@ function populateSummary() {
     const hasDPS = dpsList.length > 0;
     const validGroups = (state.groups || []).filter(g => g.name && g.name.trim());
     let node2State = 'is-pending';
-    if (state.currentStep > 1) {
+    if (state.currentStep > STEP.INFO) {
         node2State = 'is-completed';
     } else if (hasDPS) {
         node2State = 'is-completed';
@@ -1231,9 +1300,9 @@ function populateSummary() {
     } else if (allQValid) {
         node3State = 'is-completed';
         node3Meta = t(':count preg. completas', { count: state.questionCount });
-    } else if (state.currentStep === 2) {
+    } else if (state.currentStep === STEP.QUESTIONS) {
         node3State = 'is-active';
-        node3Meta = t('Paso 2 (:count preg.)', { count: state.questionCount });
+        node3Meta = t('Paso :step (:count preg.)', { step: STEP.QUESTIONS, count: state.questionCount });
     } else {
         node3State = 'is-pending';
         node3Meta = t(':count preg.', { count: state.questionCount });
@@ -1287,26 +1356,34 @@ function populateSummary() {
     let node4State = 'is-pending';
     if (state.creativesGenerated) {
         node4State = 'is-completed';
-    } else if (state.currentStep === 2 && allQValid) {
+    } else if (state.currentStep === STEP.QUESTIONS && allQValid) {
         node4State = 'is-active';
     }
 
-    const node4Title = t('Total creativos y tags');
+    const deliversTags = state.platform === 'cm360';
+    const sizeParams = { count: state.totalVariants, width: state.selectedSize.width, height: state.selectedSize.height };
+    const node4Title = deliversTags ? t('Total creativos y tags') : t('Total creativos');
     let node4Desc = '';
     if (state.creativesGenerated) {
-        node4Desc = t(':count creativos (:widthx:height px) y :count tags listos para descarga', { count: state.totalVariants, width: state.selectedSize.width, height: state.selectedSize.height });
+        node4Desc = deliversTags
+            ? t(':count creativos (:widthx:height px) y :count tags listos para descarga', sizeParams)
+            : t(':count creativos (:widthx:height px) listos para descarga', sizeParams);
     } else if (state.totalVariants > 0) {
-        node4Desc = t(':count creativos (:widthx:height px) y :count tags CM360', { count: state.totalVariants, width: state.selectedSize.width, height: state.selectedSize.height });
+        node4Desc = deliversTags
+            ? t(':count creativos (:widthx:height px) y :count tags CM360', sizeParams)
+            : t(':count creativos (:widthx:height px) para :platform', { ...sizeParams, platform: currentFlow()?.label || '' });
     } else {
         node4Desc = t('Pendiente de configurar DSP y audiencias');
     }
-    const node4Meta = state.totalVariants > 0 ? t(':count creativos · :count tags', { count: state.totalVariants }) : t('0 items');
+    const node4Meta = state.totalVariants > 0
+        ? (deliversTags ? t(':count creativos · :count tags', { count: state.totalVariants }) : t(':count creativos', { count: state.totalVariants }))
+        : t('0 items');
 
     // Render Widget HTML
     widgetContainer.innerHTML = `
         <div class="summary-timeline">
             <!-- Node 1: Campaña -->
-            <div class="timeline-step ${node1State}" onclick="goToField(1, 'campaign')">
+            <div class="timeline-step ${node1State}" onclick="goToField(${STEP.INFO}, 'campaign')">
                 <div class="timeline-marker"></div>
                 <div class="timeline-body">
                     <div class="timeline-header">
@@ -1321,7 +1398,7 @@ function populateSummary() {
             </div>
 
             <!-- Node 2: DPS y Audiencias -->
-            <div class="timeline-step ${node2State}" onclick="goToField(1, 'audiences')">
+            <div class="timeline-step ${node2State}" onclick="goToField(${STEP.INFO}, 'audiences')">
                 <div class="timeline-marker"></div>
                 <div class="timeline-body">
                     <div class="timeline-header">
@@ -1336,7 +1413,7 @@ function populateSummary() {
             </div>
 
             <!-- Node 3: Preguntas -->
-            <div class="timeline-step ${node3State}" onclick="goToField(2, 'questions')">
+            <div class="timeline-step ${node3State}" onclick="goToField(${STEP.QUESTIONS}, 'questions')">
                 <div class="timeline-marker"></div>
                 <div class="timeline-body">
                     <div class="timeline-header">
@@ -1351,7 +1428,7 @@ function populateSummary() {
             </div>
 
             <!-- Node 4: Creativos -->
-            <div class="timeline-step ${node4State}" onclick="goToField(2, 'creatives')">
+            <div class="timeline-step ${node4State}" onclick="goToField(${STEP.QUESTIONS}, 'creatives')">
                 <div class="timeline-marker"></div>
                 <div class="timeline-body">
                     <div class="timeline-header">
@@ -1370,10 +1447,10 @@ function populateSummary() {
 // Update summary and validate live as user types
 let livePreviewTimer = null;
 function triggerLivePreview() {
-    if (state.currentStep !== 2) return;
+    if (state.currentStep !== STEP.QUESTIONS) return;
     clearTimeout(livePreviewTimer);
     livePreviewTimer = setTimeout(() => {
-        if (state.currentStep !== 2) return; // Re-check inside timeout in case user navigated away
+        if (state.currentStep !== STEP.QUESTIONS) return; // Re-check inside timeout in case user navigated away
         // Check if at least Q1 has text
         const q1 = $('#bl-question-1')?.value?.trim();
         if (q1) {
@@ -1478,6 +1555,8 @@ $('#btn-create').addEventListener('click', async (e) => {
         e.preventDefault();
         return;
     }
+    const flow = currentFlow();
+    if (!flow) { showToast(t('Selecciona la plataforma de destino del brandlift.'), true); goToStep(STEP.PLATFORM); return; }
     generateAndShowPreviews();
     const questionsData = [];
     for (let i = 1; i <= state.questionCount; i++) {
@@ -1488,29 +1567,34 @@ $('#btn-create').addEventListener('click', async (e) => {
     const campaignNameStep1 = $('#bl-campaign-name-step1').value.trim();
     const endDateStep1 = $('#bl-end-date-step1').value;
     const investmentStep1 = $('#bl-investment-step1').value.trim();
-    const expectedProfileId = typeof resolveProfileIdForMarket === 'function' ? resolveProfileIdForMarket(market) : '';
-    if (expectedProfileId && $('#cm360-profile-id').value.trim() !== String(expectedProfileId)) {
-        if ([...$('#cm360-profile-id').options].some(o => String(o.value) === String(expectedProfileId))) {
-            $('#cm360-profile-id').value = String(expectedProfileId);
+    let profileId = '';
+    let advertiserId = '';
+    let siteId = '';
+    if (flow.requiresAdServerFields) {
+        const expectedProfileId = typeof resolveProfileIdForMarket === 'function' ? resolveProfileIdForMarket(market) : '';
+        if (expectedProfileId && $('#cm360-profile-id').value.trim() !== String(expectedProfileId)) {
+            if ([...$('#cm360-profile-id').options].some(o => String(o.value) === String(expectedProfileId))) {
+                $('#cm360-profile-id').value = String(expectedProfileId);
+            }
         }
+        profileId = $('#cm360-profile-id').value.trim() || String(expectedProfileId || '');
+        advertiserId = $('#cm360-advertiser-id').value.trim();
+        if (!$('#cm360-site-id').value.trim() && window.cm360Sites && window.cm360Sites.length > 0) {
+            filterSites();
+        }
+        siteId = $('#cm360-site-id').value.trim();
     }
-    const profileId = $('#cm360-profile-id').value.trim() || String(expectedProfileId || '');
-    const advertiserId = $('#cm360-advertiser-id').value.trim();
-    if (!$('#cm360-site-id').value.trim() && window.cm360Sites && window.cm360Sites.length > 0) {
-        filterSites();
-    }
-    const siteId = $('#cm360-site-id').value.trim();
     const clientName = $('#bl-client-step1').value.trim();
 
-    if (!market) { showToast(t('Selecciona un mercado'), true); goToField(1, '#bl-market-step1'); return; }
-    if (state.dpsSelections.length === 0) { showToast(t('Selecciona al menos un DPS'), true); goToField(1, '.tag-type-options'); return; }
-    if (!campaignNameStep1) { showToast(t('Ingresa el nombre de la campaña'), true); goToField(1, '#bl-campaign-name-step1'); return; }
-    if (!endDateStep1) { showToast(t('Ingresa la fecha fin de campaña'), true); goToField(1, '#bl-end-date-step1'); return; }
+    if (!market) { showToast(t('Selecciona un mercado'), true); goToField(STEP.INFO, '#bl-market-step1'); return; }
+    if (state.dpsSelections.length === 0) { showToast(t('Selecciona al menos un DPS'), true); goToField(STEP.INFO, '.tag-type-options'); return; }
+    if (!campaignNameStep1) { showToast(t('Ingresa el nombre de la campaña'), true); goToField(STEP.INFO, '#bl-campaign-name-step1'); return; }
+    if (!endDateStep1) { showToast(t('Ingresa la fecha fin de campaña'), true); goToField(STEP.INFO, '#bl-end-date-step1'); return; }
     const today = new Date().toLocaleDateString('en-CA');
-    if (endDateStep1 < today) { showToast(t('La fecha de finalización no puede ser una fecha pasada'), true); goToField(1, '#bl-end-date-step1'); return; }
-    if (!investmentStep1) { showToast(t('Ingresa la inversión / bonificado'), true); goToField(1, '#bl-investment-step1'); return; }
-    if (!clientName) { showToast(t('Ingresa el nombre del cliente'), true); goToField(1, '#bl-client-step1'); return; }
-    if (!profileId || !advertiserId || !siteId) { showToast(t('Selecciona Profile, Advertiser y Site en la Configuración inicial'), true); goToField(1, '#bl-market-step1'); return; }
+    if (endDateStep1 < today) { showToast(t('La fecha de finalización no puede ser una fecha pasada'), true); goToField(STEP.INFO, '#bl-end-date-step1'); return; }
+    if (!investmentStep1) { showToast(t('Ingresa la inversión / bonificado'), true); goToField(STEP.INFO, '#bl-investment-step1'); return; }
+    if (!clientName) { showToast(t('Ingresa el nombre del cliente'), true); goToField(STEP.INFO, '#bl-client-step1'); return; }
+    if (flow.requiresAdServerFields && (!profileId || !advertiserId || !siteId)) { showToast(t('Selecciona Profile, Advertiser y Site en la Configuración inicial'), true); goToField(STEP.INFO, '#bl-market-step1'); return; }
     const groupValidation = validateGroups(true);
     if (!groupValidation.isValid) {
         if (groupValidation.hasReserved) {
@@ -1518,7 +1602,7 @@ $('#btn-create').addEventListener('click', async (e) => {
         } else {
             showToast(groupValidation.hasEmpty ? t('No se permiten grupos de audiencia con nombres vacíos') : t('No se pueden repetir los nombres de los grupos de audiencia'), true);
         }
-        goToField(1, 'audiences');
+        goToField(STEP.INFO, 'audiences');
         return;
     }
 
@@ -1526,9 +1610,9 @@ $('#btn-create').addEventListener('click', async (e) => {
     if (!qValidation.isValid) {
         showToast(qValidation.errorMessage || t('Completa y valida las preguntas y respuestas'), true);
         if (qValidation.firstInvalidTarget) {
-            goToField(2, qValidation.firstInvalidTarget);
+            goToField(STEP.QUESTIONS, qValidation.firstInvalidTarget);
         } else {
-            goToStep(2);
+            goToStep(STEP.QUESTIONS);
         }
         return;
     }
@@ -1593,6 +1677,7 @@ $('#btn-create').addEventListener('click', async (e) => {
                 'Accept': 'application/json'
             },
             body: JSON.stringify({
+                platform: state.platform,
                 market: market,
                 campaign_name: campaignNameStep1,
                 campaign_objective: $('#bl-campaign-objective-step1') ? $('#bl-campaign-objective-step1').value.trim() : null,
@@ -1605,9 +1690,9 @@ $('#btn-create').addEventListener('click', async (e) => {
                 sheet_id: sheetId,
                 end_date: endDateStep1,
                 investment: investmentStep1,
-                cm360_site_id: siteId,
-                cm360_profile_id: profileId,
-                cm360_advertiser_id: advertiserId,
+                cm360_site_id: siteId || null,
+                cm360_profile_id: profileId || null,
+                cm360_advertiser_id: advertiserId || null,
                 theme_colors: state.theme,
                 questions: questionsPayload,
                 creatives: state.generatedCreatives.map((variant, idx) => ({
@@ -1640,196 +1725,20 @@ $('#btn-create').addEventListener('click', async (e) => {
 
         generateAndShowPreviews(sheetId);
 
-        setAIStep(2, 'active', t('Generando captura de pantalla de seguridad (Backup)...'));
-        updateAIProgress(52);
-
         let backupImageBase64 = null;
-        if (state.generatedCreatives.length > 0) {
-            try {
-                const captureContainer = document.createElement('div');
-                captureContainer.style.cssText = `
-                    position: fixed; left: -9999px; top: 0; z-index: -1;
-                    width: ${state.selectedSize.width}px;
-                    height: ${state.selectedSize.height}px;
-                    overflow: hidden;
-                `;
-
-                const shadowHost = document.createElement('div');
-                captureContainer.appendChild(shadowHost);
-                document.body.appendChild(captureContainer);
-
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(state.generatedCreatives[0].html, 'text/html');
-
-                const renderDiv = document.createElement('div');
-                renderDiv.style.cssText = `
-                    width: ${state.selectedSize.width}px;
-                    height: ${state.selectedSize.height}px;
-                    position: relative; overflow: hidden;
-                `;
-
-                doc.querySelectorAll('style').forEach(s => {
-                    const style = document.createElement('style');
-                    style.textContent = s.textContent;
-                    renderDiv.appendChild(style);
-                });
-
-                const bodyEl = doc.querySelector('body');
-                const bodyWrapper = document.createElement('div');
-                bodyWrapper.style.cssText = (bodyEl?.getAttribute('style') || '') + `; width: ${state.selectedSize.width}px; height: ${state.selectedSize.height}px; position: relative; overflow: hidden; margin: 0; padding: 0;`;
-                bodyWrapper.innerHTML = bodyEl?.innerHTML || '';
-
-                const screens = bodyWrapper.querySelectorAll('.screen');
-                screens.forEach(screen => {
-                    if (screen.id === 'screen-q1') {
-                        screen.style.opacity = '1';
-                        screen.style.transform = 'scale(1)';
-                        screen.style.pointerEvents = 'auto';
-                    } else {
-                        screen.style.opacity = '0';
-                        screen.style.display = 'none';
-                    }
-                });
-
-                renderDiv.appendChild(bodyWrapper);
-                captureContainer.appendChild(renderDiv);
-
-                await new Promise(r => setTimeout(r, 450));
-
-                const canvas = await html2canvas(renderDiv, {
-                    useCORS: true,
-                    width: state.selectedSize.width,
-                    height: state.selectedSize.height,
-                    scale: 1,
-                    backgroundColor: null,
-                    logging: false
-                });
-                backupImageBase64 = canvas.toDataURL('image/jpeg', 0.9);
-                document.body.removeChild(captureContainer);
-            } catch (e) {
-                console.error('Error capturing backup image:', e);
-            }
+        if (flow.needsBackupImage) {
+            setAIStep(2, 'active', t('Generando captura de pantalla de seguridad (Backup)...'));
+            updateAIProgress(52);
+            backupImageBase64 = await captureBackupImage();
         }
 
-        setAIStep(2, 'completed', t('Creativos HTML5 y Backup compilados.'));
+        setAIStep(2, 'completed', flow.needsBackupImage ? t('Creativos HTML5 y Backup compilados.') : t('Creativos HTML5 compilados.'));
         updateAIProgress(60);
 
         // ==========================================
-        // PASO 3: Despliegue en Orden en CM360
+        // PASOS 3-4: Entrega según la plataforma elegida
         // ==========================================
-        setAIStep(3, 'active', t('Creando Campaña, Placements, Creativos y Anuncios en CM360...'));
-        updateAIProgress(72);
-
-        const statusBar = $('#cm360-status');
-        statusBar.className = 'status-bar visible loading';
-        statusBar.innerHTML = `<div style="display:flex; align-items:center; gap:10px;"><div class="spinner"></div> ${t('Sincronizando con Google Campaign Manager 360...')}</div>`;
-
-        const response = await fetch('/api/brandlift/push-to-cm360', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Accept': 'application/json' },
-            body: JSON.stringify({
-                profile_id: profileId,
-                advertiser_id: advertiserId,
-                site_id: siteId,
-                market: market,
-                client_name: $('#bl-client-step1').value.trim(),
-                campaign_name: $('#bl-campaign-name-step1').value.trim(),
-                end_date: $('#bl-end-date-step1').value,
-                creative_name: 'Brandlift Creative',
-                study_id: state.studyId || null,
-                backup_image: backupImageBase64,
-                creatives: state.generatedCreatives.map((variant, idx) => ({
-                    question_number: idx + 1,
-                    html: variant.html,
-                    width: state.selectedSize.width,
-                    height: state.selectedSize.height,
-                    variant_key: variant.key
-                }))
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-            setAIStep(3, 'error', data.message || t('Error en CM360'));
-            statusBar.className = 'status-bar visible error';
-            let errorHtml = `<div style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> <strong>${data.message || 'Error al subir a CM360'}</strong></div>`;
-            if (data.results && data.results.length > 0) {
-                const failedResults = data.results.filter(r => r.status === 'error');
-                if (failedResults.length > 0) {
-                    errorHtml += '<div style="margin-top:8px; font-size:12px; opacity:0.85;">';
-                    failedResults.forEach(r => {
-                        errorHtml += `<div style="margin-top:4px; display:flex; align-items:center; gap:4px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:14px; color:#ef4444;">error</span> <strong>Q${r.question_number}</strong> (${r.creative_name}): ${r.error}</div>`;
-                    });
-                    errorHtml += '</div>';
-                }
-            }
-            statusBar.innerHTML = errorHtml;
-            throw new Error(data.message || t('Error al sincronizar con CM360'));
-        }
-
-        setAIStep(3, 'completed', t('Elementos creados y vinculados en CM360 exitosamente.'));
-        updateAIProgress(85);
-
-        // ==========================================
-        // PASO 4: Generación & Exportación de Tags
-        // ==========================================
-        setAIStep(4, 'active', t('Almacenando tags de medición y generando Excel...'));
-        updateAIProgress(92);
-
-        window.cm360TagsData = data.results;
-
-        try {
-            await fetch('/api/brandlift/store-tags', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-                },
-                body: JSON.stringify({
-                    study_id: state.studyId,
-                    tags: data.results
-                })
-            });
-        } catch (tagErr) {
-            console.error('Error guardando tags generados en DB:', tagErr);
-        }
-
-        setAIStep(4, 'completed', t('Tags generados y listos para descargar.'));
-        updateAIProgress(100);
-
-        // Link de Campaña en CM360
-        const campaignId = (data.results && data.results.find(r => r.campaign_id)?.campaign_id) || null;
-        let cm360Url = '';
-        if (campaignId) {
-            const accountId = resolveAccountIdForMarket(market, profileId);
-            cm360Url = `https://campaignmanager.google.com/trafficking/#/accounts/${accountId}/campaigns/${campaignId}/explorer?statuses=0;2`;
-        }
-
-        let successHtml = `
-            <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"/></svg>
-                <span style="font-weight: 600; color: #166534; font-size: 14px;">${t('Creativos subidos y tags generados exitosamente')}</span>
-            </div>
-        `;
-
-        if (cm360Url) {
-            successHtml += `
-                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(22, 101, 52, 0.15); width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                    <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #166534;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                        <span>${t('Campaña en Campaign Manager:')}</span>
-                    </div>
-                    <a href="${cm360Url}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #000050; background: #b0f467; padding: 7px 16px; border-radius: 8px; text-decoration: none; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,80,0.1);">
-                        <span>${t('Abrir campaña en CM360')}</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    </a>
-                </div>
-            `;
-        }
-
-        statusBar.className = 'status-bar visible success';
-        statusBar.innerHTML = successHtml;
+        await flow.deliver({ market, profileId, advertiserId, siteId, backupImageBase64 });
 
         showToast(t('¡Proceso completado exitosamente!'));
         isSuccess = true;
@@ -1847,18 +1756,320 @@ $('#btn-create').addEventListener('click', async (e) => {
             btn.style.display = 'none';
 
             // El modal permanece abierto al terminar el proceso con el botón para finalizar
-            const footerActions = $('#ai-modal-footer-actions');
-            if (footerActions) {
-                footerActions.style.display = 'flex';
-            }
+            showFooterActionsForPlatform();
         } else {
             btn.disabled = false;
-            btn.innerHTML = `<span class="ripple"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> <span id="btn-create-text">${t('Crear & Cargar')}</span>`;
+            btn.innerHTML = `<span class="ripple"></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> <span id="btn-create-text">${escapeHtml(flow.createLabel)}</span>`;
             $('#full-loading-overlay').classList.remove('active');
         }
         updateViewportHeight();
     }
 });
+
+// ===== DELIVERY: CM360 (trafficking + tags) =====
+async function deliverToCm360({ market, profileId, advertiserId, siteId, backupImageBase64 }) {
+    setAIStep(3, 'active', t('Creando Campaña, Placements, Creativos y Anuncios en CM360...'));
+    updateAIProgress(72);
+
+    const statusBar = $('#cm360-status');
+    statusBar.className = 'status-bar visible loading';
+    statusBar.innerHTML = `<div style="display:flex; align-items:center; gap:10px;"><div class="spinner"></div> ${t('Sincronizando con Google Campaign Manager 360...')}</div>`;
+
+    const response = await fetch('/api/brandlift/push-to-cm360', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Accept': 'application/json' },
+        body: JSON.stringify({
+            profile_id: profileId,
+            advertiser_id: advertiserId,
+            site_id: siteId,
+            market: market,
+            client_name: $('#bl-client-step1').value.trim(),
+            campaign_name: $('#bl-campaign-name-step1').value.trim(),
+            end_date: $('#bl-end-date-step1').value,
+            creative_name: 'Brandlift Creative',
+            study_id: state.studyId || null,
+            backup_image: backupImageBase64,
+            creatives: state.generatedCreatives.map((variant, idx) => ({
+                question_number: idx + 1,
+                html: variant.html,
+                width: state.selectedSize.width,
+                height: state.selectedSize.height,
+                variant_key: variant.key
+            }))
+        })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success) {
+        setAIStep(3, 'error', data.message || t('Error en CM360'));
+        statusBar.className = 'status-bar visible error';
+        let errorHtml = `<div style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> <strong>${data.message || 'Error al subir a CM360'}</strong></div>`;
+        if (data.results && data.results.length > 0) {
+            const failedResults = data.results.filter(r => r.status === 'error');
+            if (failedResults.length > 0) {
+                errorHtml += '<div style="margin-top:8px; font-size:12px; opacity:0.85;">';
+                failedResults.forEach(r => {
+                    errorHtml += `<div style="margin-top:4px; display:flex; align-items:center; gap:4px;"><span translate="no" class="material-symbols-outlined notranslate" style="font-size:14px; color:#ef4444;">error</span> <strong>Q${r.question_number}</strong> (${r.creative_name}): ${r.error}</div>`;
+                });
+                errorHtml += '</div>';
+            }
+        }
+        statusBar.innerHTML = errorHtml;
+        throw new Error(data.message || t('Error al sincronizar con CM360'));
+    }
+
+    setAIStep(3, 'completed', t('Elementos creados y vinculados en CM360 exitosamente.'));
+    updateAIProgress(85);
+
+    // ==========================================
+    // PASO 4: Generación & Exportación de Tags
+    // ==========================================
+    setAIStep(4, 'active', t('Almacenando tags de medición y generando Excel...'));
+    updateAIProgress(92);
+
+    window.cm360TagsData = data.results;
+
+    try {
+        await fetch('/api/brandlift/store-tags', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+            },
+            body: JSON.stringify({
+                study_id: state.studyId,
+                tags: data.results
+            })
+        });
+    } catch (tagErr) {
+        console.error('Error guardando tags generados en DB:', tagErr);
+    }
+
+    setAIStep(4, 'completed', t('Tags generados y listos para descargar.'));
+    updateAIProgress(100);
+
+    // Link de Campaña en CM360
+    const campaignId = (data.results && data.results.find(r => r.campaign_id)?.campaign_id) || null;
+    let cm360Url = '';
+    if (campaignId) {
+        const accountId = resolveAccountIdForMarket(market, profileId);
+        cm360Url = `https://campaignmanager.google.com/trafficking/#/accounts/${accountId}/campaigns/${campaignId}/explorer?statuses=0;2`;
+    }
+
+    let successHtml = `
+        <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"/></svg>
+            <span style="font-weight: 600; color: #166534; font-size: 14px;">${t('Creativos subidos y tags generados exitosamente')}</span>
+        </div>
+    `;
+
+    if (cm360Url) {
+        successHtml += `
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(22, 101, 52, 0.15); width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #166534;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <span>${t('Campaña en Campaign Manager:')}</span>
+                </div>
+                <a href="${cm360Url}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #000050; background: #b0f467; padding: 7px 16px; border-radius: 8px; text-decoration: none; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,80,0.1);">
+                    <span>${t('Abrir campaña en CM360')}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                </a>
+            </div>
+        `;
+    }
+
+    statusBar.className = 'status-bar visible success';
+    statusBar.innerHTML = successHtml;
+}
+
+// ===== DELIVERY: ZIP (no ad server integration) =====
+async function deliverAsZip() {
+    setAIStep(3, 'active', t('Empaquetando creativos HTML5 en ZIP...'));
+    updateAIProgress(75);
+
+    const statusBar = $('#cm360-status');
+    const response = await fetch(`/api/brandlift/${state.studyId}/finalize-zip`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', 'Accept': 'application/json' },
+    });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || !data.success) {
+        const message = data.message || t('Error al generar el ZIP');
+        setAIStep(3, 'error', message);
+        statusBar.className = 'status-bar visible error';
+        statusBar.innerHTML = `<div style="display:flex; align-items:center; gap:8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> <strong>${escapeHtml(message)}</strong></div>`;
+        throw new Error(message);
+    }
+
+    setAIStep(3, 'completed', t(':count creativos empaquetados en ZIP.', { count: state.generatedCreatives.length }));
+    updateAIProgress(88);
+
+    setAIStep(4, 'active', t('Preparando la descarga del ZIP...'));
+    state.zipDownloadUrl = data.download_url;
+    downloadZip(state.zipDownloadUrl);
+    setAIStep(4, 'completed', t('ZIP listo para descargar.'));
+    updateAIProgress(100);
+
+    statusBar.className = 'status-bar visible success';
+    statusBar.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; width: 100%;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"/></svg>
+                <span style="font-weight: 600; color: #166534; font-size: 14px;">${t('Creativos empaquetados en ZIP exitosamente')}</span>
+            </div>
+            <a href="${escapeHtml(state.zipDownloadUrl)}" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #000050; background: #b0f467; padding: 7px 16px; border-radius: 8px; text-decoration: none;">
+                <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">folder_zip</span>
+                <span>${t('Descargar ZIP')}</span>
+            </a>
+        </div>
+    `;
+}
+
+function downloadZip(url) {
+    if (!url) return;
+    const link = document.createElement('a');
+    link.href = url;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+}
+
+// ===== BACKUP IMAGE (CM360 default backup creative) =====
+async function captureBackupImage() {
+    if (state.generatedCreatives.length === 0) return null;
+    let backupImageBase64 = null;
+    try {
+        const captureContainer = document.createElement('div');
+        captureContainer.style.cssText = `
+            position: fixed; left: -9999px; top: 0; z-index: -1;
+            width: ${state.selectedSize.width}px;
+            height: ${state.selectedSize.height}px;
+            overflow: hidden;
+        `;
+
+        const shadowHost = document.createElement('div');
+        captureContainer.appendChild(shadowHost);
+        document.body.appendChild(captureContainer);
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(state.generatedCreatives[0].html, 'text/html');
+
+        const renderDiv = document.createElement('div');
+        renderDiv.style.cssText = `
+            width: ${state.selectedSize.width}px;
+            height: ${state.selectedSize.height}px;
+            position: relative; overflow: hidden;
+        `;
+
+        doc.querySelectorAll('style').forEach(s => {
+            const style = document.createElement('style');
+            style.textContent = s.textContent;
+            renderDiv.appendChild(style);
+        });
+
+        const bodyEl = doc.querySelector('body');
+        const bodyWrapper = document.createElement('div');
+        bodyWrapper.style.cssText = (bodyEl?.getAttribute('style') || '') + `; width: ${state.selectedSize.width}px; height: ${state.selectedSize.height}px; position: relative; overflow: hidden; margin: 0; padding: 0;`;
+        bodyWrapper.innerHTML = bodyEl?.innerHTML || '';
+
+        const screens = bodyWrapper.querySelectorAll('.screen');
+        screens.forEach(screen => {
+            if (screen.id === 'screen-q1') {
+                screen.style.opacity = '1';
+                screen.style.transform = 'scale(1)';
+                screen.style.pointerEvents = 'auto';
+            } else {
+                screen.style.opacity = '0';
+                screen.style.display = 'none';
+            }
+        });
+
+        renderDiv.appendChild(bodyWrapper);
+        captureContainer.appendChild(renderDiv);
+
+        await new Promise(r => setTimeout(r, 450));
+
+        const canvas = await html2canvas(renderDiv, {
+            useCORS: true,
+            width: state.selectedSize.width,
+            height: state.selectedSize.height,
+            scale: 1,
+            backgroundColor: null,
+            logging: false
+        });
+        backupImageBase64 = canvas.toDataURL('image/jpeg', 0.9);
+        document.body.removeChild(captureContainer);
+    } catch (e) {
+        console.error('Error capturing backup image:', e);
+    }
+    return backupImageBase64;
+}
+
+function showFooterActionsForPlatform() {
+    const footerActions = $('#ai-modal-footer-actions');
+    if (!footerActions) return;
+
+    const isZip = state.platform === 'zip';
+    const zipBtn = $('#ai-modal-download-zip-btn');
+    if (zipBtn) {
+        zipBtn.style.display = isZip && state.zipDownloadUrl ? 'inline-flex' : 'none';
+        zipBtn.href = state.zipDownloadUrl || '#';
+    }
+    ['#ai-modal-download-tags-btn', '#ai-modal-send-tags-btn'].forEach(sel => {
+        const el = $(sel);
+        if (el) el.style.display = state.platform === 'cm360' ? 'inline-flex' : 'none';
+    });
+    footerActions.style.display = 'flex';
+}
+
+// ===== PLATFORM SELECTION (STEP 1) =====
+function applyPlatform(platform) {
+    const flow = PLATFORM_FLOWS[platform];
+    if (!flow) return;
+    state.platform = platform;
+
+    $$('[data-platform-only]').forEach(el => {
+        el.hidden = !el.dataset.platformOnly.split(' ').includes(platform);
+    });
+
+    if (flow.fixedDsps) {
+        $$('.dps-checkbox').forEach(cb => { cb.checked = flow.fixedDsps.includes(cb.value); });
+    }
+
+    Object.entries(flow.overlaySteps).forEach(([stepNum, [title, desc]]) => {
+        const row = $(`#ai-step-${stepNum}`);
+        if (!row) return;
+        const titleEl = row.querySelector('.ai-step-title-text');
+        const descEl = row.querySelector('.ai-step-desc');
+        if (titleEl) titleEl.textContent = title;
+        if (descEl) descEl.textContent = desc;
+    });
+
+    const createText = $('#btn-create-text');
+    if (createText) createText.textContent = flow.createLabel;
+
+    if (platform === 'cm360') {
+        ensureCm360CatalogLoaded();
+    }
+
+    updateVariantCount();
+    validateCurrentStep();
+    updateViewportHeight();
+}
+
+$$('.platform-radio').forEach(radio => {
+    radio.addEventListener('change', () => {
+        if (radio.checked) applyPlatform(radio.value);
+    });
+});
+
+function initPlatformSelection() {
+    const checked = document.querySelector('.platform-radio:checked');
+    if (checked) applyPlatform(checked.value);
+}
 
 // ===== VARIANT SWITCHING =====
 function switchVariant(index) {
@@ -2749,8 +2960,13 @@ $('#cm360-profile-id').addEventListener('change', (e) => {
     loadSites(manualProfileId, seq);
 });
 
-// Load profiles on init
-loadProfiles();
+// The CM360 catalog is only fetched once the user picks CM360 as destination.
+let cm360CatalogRequested = false;
+function ensureCm360CatalogLoaded() {
+    if (cm360CatalogRequested) return;
+    cm360CatalogRequested = true;
+    loadProfiles();
+}
 
 
 
@@ -2903,6 +3119,7 @@ $('#theme-light').addEventListener('click', () => {
 
 // Initialize height on load
 window.addEventListener('load', () => {
+    initPlatformSelection();
     updateViewportHeight();
     initEditModeIfPresent();
 });
@@ -3040,6 +3257,9 @@ function initEditModeIfPresent() {
 
     updateVariantCount(false);
     validateQuestionsAndAnswers(false);
+    if (state.platform) {
+        goToStep(STEP.INFO, false, false);
+    }
     validateCurrentStep();
     populateSummary();
     updateViewportHeight();

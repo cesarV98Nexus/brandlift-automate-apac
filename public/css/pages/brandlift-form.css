@@ -258,6 +258,29 @@ body {
     display: flex;
     flex-direction: column;
     text-align: left;
+    min-width: 0;
+}
+
+/* Three steps: circle above the label and only the active step shows its description, so they fit in the card. */
+.ruixen-stepper {
+    align-items: flex-start;
+}
+
+.ruixen-step-item {
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 6px;
+    min-width: 0;
+}
+
+.ruixen-step-text {
+    align-items: center;
+    text-align: center;
+}
+
+.ruixen-step-item:not(.active) .ruixen-step-desc {
+    display: none;
 }
 
 .ruixen-step-title {
@@ -327,7 +350,8 @@ body {
     border-radius: 9999px;
     position: relative;
     overflow: hidden;
-    margin: 0 12px;
+    min-width: 12px;
+    margin: 20px 4px 0;
 }
 
 .ruixen-connector-line {
@@ -1334,6 +1358,194 @@ body {
     .cm360-grid { grid-template-columns: 1fr; }
     .stepper { flex-wrap: wrap; gap: 8px; }
     .step-line { width: 24px; margin: 0 4px; }
+}
+
+/* ===== PLATFORM (DESTINO) CARDS ===== */
+[data-platform-only][hidden] {
+    display: none !important;
+}
+
+.platform-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: -4px;
+    margin-bottom: 14px;
+    line-height: 1.45;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+.platform-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.platform-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    background: #ffffff;
+    border: 1.5px solid var(--border-input);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+}
+
+.form-group label.platform-card {
+    display: flex;
+    margin-bottom: 0;
+    letter-spacing: normal;
+}
+
+.platform-card:hover:not(.is-disabled) {
+    border-color: rgba(0, 0, 80, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 80, 0.06);
+    transform: translateY(-1px);
+}
+
+.platform-radio {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    margin: 0;
+    pointer-events: none;
+}
+
+.platform-card-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background: rgba(0, 0, 80, 0.05);
+    color: var(--wpp-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.platform-card-icon .material-symbols-outlined {
+    font-size: 22px;
+}
+
+.platform-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.platform-card-title {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--wpp-navy);
+}
+
+.platform-card-desc {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.platform-card-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 4px;
+}
+
+.platform-card-features > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.platform-card-features .material-symbols-outlined {
+    font-size: 14px;
+    color: #3d7a0a;
+}
+
+.platform-card-soon {
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: rgba(0, 0, 80, 0.06);
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.platform-card-check {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-input);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.platform-card:has(.platform-radio:checked) {
+    border-color: var(--wpp-navy);
+    background: rgba(176, 244, 103, 0.08);
+    box-shadow: 0 0 0 3px rgba(176, 244, 103, 0.35);
+}
+
+.platform-card:has(.platform-radio:checked) .platform-card-icon {
+    background: var(--wpp-navy);
+    color: var(--wpp-lime);
+}
+
+.platform-card:has(.platform-radio:checked) .platform-card-check {
+    background: var(--wpp-lime);
+    border-color: var(--wpp-lime);
+    color: var(--wpp-navy);
+}
+
+.platform-card:has(.platform-radio:focus-visible) {
+    outline: 2px solid var(--wpp-navy);
+    outline-offset: 2px;
+}
+
+.platform-card.is-disabled {
+    cursor: not-allowed;
+    background: rgba(0, 0, 80, 0.02);
+    border-style: dashed;
+}
+
+.platform-card.is-disabled .platform-card-icon,
+.platform-card.is-disabled .platform-card-body,
+.platform-card.is-disabled .platform-card-check {
+    opacity: 0.55;
+}
+
+@media (max-width: 640px) {
+    .platform-card {
+        padding: 14px;
+        gap: 12px;
+    }
+    .platform-card-check {
+        display: none;
+    }
 }
 
 /* ===== GROUPS & DSP TOGGLES ===== */

@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Brandlift;
 
+use App\Enums\BrandliftPlatform;
 use App\Models\BrandliftStudy;
 use Closure;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class StoreBrandliftStudyRequest extends BrandliftJsonRequest
 {
@@ -26,6 +28,11 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
     protected function prepareForValidation(): void
     {
         $normalized = [];
+
+        // Requests from before the platform selector existed always meant CM360.
+        if (blank($this->input('platform'))) {
+            $normalized['platform'] = BrandliftPlatform::Cm360->value;
+        }
 
         foreach (['end_date', 'investment', 'cm360_site_id', 'cm360_profile_id', 'cm360_advertiser_id', 'campaign_objective'] as $field) {
             if ($this->input($field) === '') {
@@ -47,6 +54,7 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
     {
         return [
             'market' => 'required|string|max:50',
+            'platform' => ['required', Rule::enum(BrandliftPlatform::class)->only(BrandliftPlatform::enabledCases())],
             'campaign_name' => 'required|string|max:255',
             'campaign_objective' => 'nullable|string|max:255',
             'question_count' => 'required|integer|min:1',
@@ -62,7 +70,11 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
             'creatives.*.question_number' => 'required|integer|min:1',
             'creatives.*.variant_key' => 'required|string|max:255|distinct',
             'creatives.*.html' => 'required|string',
-            'client_name' => 'nullable|string|max:255',
+            'client_name' => [
+                Rule::when($this->input('platform') === BrandliftPlatform::Zip->value, ['required'], ['nullable']),
+                'string',
+                'max:255',
+            ],
             'audiences' => 'nullable|array',
             'audiences.*' => [
                 'required',
@@ -91,6 +103,9 @@ class StoreBrandliftStudyRequest extends BrandliftJsonRequest
     public function messages(): array
     {
         return [
+            'platform.required' => __('Selecciona la plataforma de destino del brandlift.'),
+            'platform.enum' => __('La plataforma seleccionada no está disponible.'),
+            'client_name.required' => __('Ingresa el nombre del cliente'),
             'end_date.after_or_equal' => __('La fecha de finalización no puede ser una fecha pasada.'),
             'audiences.*.required' => __('No se permiten grupos de audiencia con nombres vacíos.'),
             'audiences.*.distinct' => __('No se pueden repetir los nombres de los grupos de audiencia.'),

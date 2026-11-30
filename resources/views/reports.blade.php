@@ -69,6 +69,15 @@
                     @endif
 
                     <div class="filter-input-group" style="max-width: 170px;">
+                        <select name="platform">
+                            <option value="">{{ __('Todas las plataformas') }}</option>
+                            @foreach($platforms as $platform)
+                                <option value="{{ $platform->value }}" {{ request('platform') === $platform->value ? 'selected' : '' }}>{{ $platform->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="filter-input-group" style="max-width: 170px;">
                         <select name="status">
                             <option value="">{{ __('Todos los estados') }}</option>
                             <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>{{ __('Activa') }}</option>
@@ -97,7 +106,7 @@
                         {{ __('Filtrar') }}
                     </button>
 
-                    @if(request()->hasAny(['search', 'market', 'status', 'date_to']))
+                    @if(request()->hasAny(['search', 'market', 'platform', 'status', 'date_to']))
                         <a href="{{ route('reports') }}" style="font-size: 13px; color: var(--text-muted); text-decoration: none;">{{ __('Limpiar') }}</a>
                     @endif
 
@@ -123,6 +132,7 @@
                                 <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">{{ __('Mercado') }}</th>
                                 <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">{{ __('Cliente') }}</th>
                                 <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">{{ __('Campaña') }}</th>
+                                <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">{{ __('Plataforma') }}</th>
                                 <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">{{ __('Preguntas') }}</th>
                                 <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">DSPs</th>
                                 <th style="padding: 12px 14px; font-size: 12px; font-weight: 600; color: var(--text-secondary);">{{ __('Finaliza') }}</th>
@@ -141,6 +151,9 @@
                                     <td style="padding: 14px; font-size: 13.5px; font-weight: 600; color: var(--wpp-navy);">
                                         {{ $study->campaign_name }}
                                     </td>
+                                    <td style="padding: 14px; font-size: 12px;">
+                                        <span class="platform-badge platform-badge--{{ $study->platform->value }}">{{ $study->platform->label() }}</span>
+                                    </td>
                                     <td style="padding: 14px; font-size: 13px; color: var(--text-secondary);">
                                         {{ trans_choice(':count pregunta|:count preguntas', $study->question_count) }}
                                     </td>
@@ -157,7 +170,7 @@
                                     </td>
                                     <td style="padding: 14px;">
                                         @php
-                                            $isPushed = $study->cm360_pushed || in_array($study->status, ['pushed', 'cm360_pushed']);
+                                            $isPushed = $study->isCompleted();
                                             $isFinished = $study->end_date && \Carbon\Carbon::parse($study->end_date)->startOfDay()->lt(now()->startOfDay());
                                         @endphp
 
@@ -193,7 +206,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" style="padding: 32px; text-align: center; color: var(--text-muted); font-size: 14px;">
+                                    <td colspan="8" style="padding: 32px; text-align: center; color: var(--text-muted); font-size: 14px;">
                                         {{ __('No se encontraron campañas registradas con los filtros seleccionados.') }}
                                     </td>
                                 </tr>

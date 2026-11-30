@@ -3,23 +3,14 @@ function exportReportsTableToExcel() {
     if (!table) return;
 
     const rows = [];
-    const headers = [t('Mercado'), t('Cliente'), t('Campaña'), t('Preguntas'), 'DSPs', t('Fecha Fin'), t('Estado')];
+    const headers = [t('Mercado'), t('Cliente'), t('Campaña'), t('Plataforma'), t('Preguntas'), 'DSPs', t('Fecha Fin'), t('Estado')];
     rows.push(headers);
 
     const trs = table.querySelectorAll('tbody tr');
     trs.forEach(tr => {
         const tds = tr.querySelectorAll('td');
-        if (tds.length >= 7) {
-            const rowData = [
-                tds[0].innerText.trim(),
-                tds[1].innerText.trim(),
-                tds[2].innerText.trim(),
-                tds[3].innerText.trim(),
-                tds[4].innerText.trim(),
-                tds[5].innerText.trim(),
-                tds[6].innerText.trim()
-            ];
-            rows.push(rowData);
+        if (tds.length >= headers.length) {
+            rows.push([...tds].slice(0, headers.length).map(td => td.innerText.trim()));
         }
     });
 
@@ -47,6 +38,7 @@ function exportReportsTableToExcel() {
         { wch: 18 },
         { wch: 22 },
         { wch: 35 },
+        { wch: 12 },
         { wch: 14 },
         { wch: 22 },
         { wch: 18 },

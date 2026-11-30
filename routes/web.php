@@ -6,6 +6,7 @@ use App\Http\Controllers\Brandlift\Cm360CatalogController;
 use App\Http\Controllers\Brandlift\Cm360PublicationController;
 use App\Http\Controllers\Brandlift\PublicPreviewController;
 use App\Http\Controllers\Brandlift\StudyCreativeController;
+use App\Http\Controllers\Brandlift\StudyPackageController;
 use App\Http\Controllers\Brandlift\StudySheetController;
 use App\Http\Controllers\Brandlift\StudyTagController;
 use App\Http\Controllers\Brandlift\SurveyResponseController;
@@ -76,6 +77,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/brandlift/automate-sheet', [StudySheetController::class, 'automateSheet']);
     Route::post('/api/brandlift/{study}/retry-sync', [Cm360PublicationController::class, 'retrySync'])->name('brandlift.retry-sync');
     Route::post('/api/brandlift/{study}/link-sheet', [StudySheetController::class, 'linkSheet'])->name('brandlift.link-sheet');
+    Route::post('/api/brandlift/{study}/finalize-zip', [StudyPackageController::class, 'finalize'])->name('brandlift.finalize-zip');
+    Route::get('/api/brandlift/{study}/zip', [StudyPackageController::class, 'download'])->name('brandlift.download-zip');
 
     Route::get('/api/brandlift/history', [DashboardController::class, 'apiList']);
     Route::get('/api/brandlift/history/{study}', [DashboardController::class, 'show']);

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BrandliftPlatform;
 use App\Services\LiquidId;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,8 +17,14 @@ class BrandliftStudy extends Model
 
     public const CM360_LATAM_PROFILE_ID = '11193230';
 
+    /**
+     * Statuses meaning the study finished its delivery flow (CM360 trafficking or ZIP generation).
+     */
+    public const COMPLETED_STATUSES = ['pushed', 'cm360_pushed', 'ready'];
+
     protected $fillable = [
         'market',
+        'platform',
         'campaign_name',
         'campaign_objective',
         'question_count',
@@ -43,7 +50,12 @@ class BrandliftStudy extends Model
         'theme_colors',
     ];
 
+    protected $attributes = [
+        'platform' => 'cm360',
+    ];
+
     protected $casts = [
+        'platform' => BrandliftPlatform::class,
         'cm360_pushed' => 'boolean',
         'cm360_pushed_at' => 'datetime',
         'question_count' => 'integer',
@@ -193,6 +205,21 @@ class BrandliftStudy extends Model
     public function scopeMarket($query, string $market)
     {
         return $query->where('market', $market);
+    }
+
+    /**
+     * Scope: studies that finished their delivery flow on any platform.
+     */
+    public function scopeCompleted($query)
+    {
+        return $query->where(function ($q) {
+            $q->where('cm360_pushed', true)->orWhereIn('status', self::COMPLETED_STATUSES);
+        });
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->cm360_pushed || in_array($this->status, self::COMPLETED_STATUSES, true);
     }
 
     /**

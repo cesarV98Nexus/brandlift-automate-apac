@@ -7,7 +7,21 @@ const $$ = (s) => document.querySelectorAll(s);
 
 const MONTHS_ES = [t('Enero'), t('Febrero'), t('Marzo'), t('Abril'), t('Mayo'), t('Junio'), t('Julio'), t('Agosto'), t('Septiembre'), t('Octubre'), t('Noviembre'), t('Diciembre')];
 const MARKET_NAMES = window.BRANDLIFT_MARKET_NAMES;
-const STATUS_LABELS = { 'created': t('Creado'), 'pushed': t('Subido'), 'cm360_pushed': t('Subido'), 'active': t('Activo'), 'inactive': t('Desactivado'), 'error': t('Error') };
+const STATUS_LABELS = { 'created': t('Creado'), 'pushed': t('Subido'), 'cm360_pushed': t('Subido'), 'ready': t('Listo'), 'active': t('Activo'), 'inactive': t('Desactivado'), 'error': t('Error') };
+const PLATFORM_LABELS = { zip: 'ZIPs', cm360: 'CM360', dv360: 'DV360' };
+
+function studyPlatform(study) {
+    return study.platform || 'cm360';
+}
+
+function platformBadgeHtml(study) {
+    const platform = studyPlatform(study);
+    return `<span class="platform-badge platform-badge--${escapeHtml(platform)}">${escapeHtml(PLATFORM_LABELS[platform] || platform)}</span>`;
+}
+
+function zipDownloadUrl(study) {
+    return `/api/brandlift/${encodeURIComponent(study.liquid_id || study.id)}/zip`;
+}
 const DATE_LOCALE = (document.documentElement.lang || '').toLowerCase().startsWith('en') ? 'en-US' : 'es-ES';
 
 let currentPage = 1;
@@ -157,6 +171,10 @@ function getStudyErrorInfo(study) {
             type = 'sheet';
             short = t('Hoja de respuestas pendiente');
             full = t('No se ha creado o vinculado la hoja de cálculo de Google Sheets para almacenar respuestas.');
+        } else if (studyPlatform(study) !== 'cm360') {
+            type = 'general';
+            short = t('Revisión requerida');
+            full = t('El estudio no terminó de generar sus creativos. Ábrelo en el configurador para completarlo.');
         } else if (!study.cm360_pushed || !study.cm360_campaign_id) {
             type = 'cm360';
             short = t('Sincronización pendiente');
@@ -171,6 +189,9 @@ function getStudyErrorInfo(study) {
         if (lower.includes('sheet') || lower.includes('drive')) {
             type = 'sheet';
             short = t('Hoja de respuestas pendiente');
+        } else if (studyPlatform(study) !== 'cm360') {
+            type = 'general';
+            short = t('Revisión requerida');
         } else if (lower.includes('cm360') || lower.includes('campaign') || lower.includes('advertiser') || lower.includes('perfil') || lower.includes('creative')) {
             type = 'cm360';
             short = t('Sincronización pendiente');
@@ -243,12 +264,19 @@ function renderTable(paginatedData) {
             ? `https://campaignmanager.google.com/trafficking/#/accounts/${accountId}/campaigns/${study.cm360_campaign_id}/explorer?statuses=0;2`
             : null);
 
-        const cm360Cell = cm360Url
-            ? `<a href="${cm360Url}" target="_blank" rel="noopener noreferrer" class="table-link table-link-cm360" data-tooltip="${t('Abrir la campaña en Google Campaign Manager 360 para verificar el tráfico y los creativos.')}" data-tooltip-title="Campaign Manager 360" data-tooltip-icon="open_in_new" data-cm360-url="${cm360Url.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); openCm360Campaign(this); return false;">
+        let deliveryLinkHtml = '';
+        if (studyPlatform(study) === 'zip') {
+            deliveryLinkHtml = `<a href="${zipDownloadUrl(study)}" class="table-link table-link-cm360" data-tooltip="${t('Descargar los creativos HTML5 de este brandlift en un ZIP.')}" data-tooltip-title="${t('Descargar ZIP')}" data-tooltip-icon="folder_zip" onclick="event.stopPropagation()">
+                <span>${t('Descargar ZIP')}</span>
+                <span translate="no" class="material-symbols-outlined notranslate ext-icon">download</span>
+               </a>`;
+        } else if (cm360Url) {
+            deliveryLinkHtml = `<a href="${cm360Url}" target="_blank" rel="noopener noreferrer" class="table-link table-link-cm360" data-tooltip="${t('Abrir la campaña en Google Campaign Manager 360 para verificar el tráfico y los creativos.')}" data-tooltip-title="Campaign Manager 360" data-tooltip-icon="open_in_new" data-cm360-url="${cm360Url.replace(/"/g, '&quot;')}" onclick="event.stopPropagation(); openCm360Campaign(this); return false;">
                 <span>${t('Ver campaña')}</span>
                 <span translate="no" class="material-symbols-outlined notranslate ext-icon">open_in_new</span>
-               </a>`
-            : `<span style="color:var(--text-muted);font-size:12px;">—</span>`;
+               </a>`;
+        }
+        const platformCell = `<div style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;">${platformBadgeHtml(study)}${deliveryLinkHtml}</div>`;
 
         const marketName = MARKET_NAMES[study.market] || study.market;
 
@@ -287,11 +315,11 @@ function renderTable(paginatedData) {
                 <td>${endDateStr}</td>
                 <td>${vigenciaHtml}</td>
                 <td>${sheetCell}</td>
-                <td>${cm360Cell}</td>
+                <td>${platformCell}</td>
                 <td>
                     <div class="actions-cell" onclick="event.stopPropagation()">
                         ${hasError ? `
-                        <button type="button" class="btn-action warning" data-tooltip="${t('Diagnosticar errores de sincronización CM360 o vincular la hoja de Google Sheets.')}" data-tooltip-title="${t('Resolver problema')}" data-tooltip-icon="build" onclick="openResolutionModal(${study.id})" style="color: #c2410c; border-color: rgba(234, 88, 12, 0.3); background: rgba(254, 243, 199, 0.6);">
+                        <button type="button" class="btn-action warning" data-tooltip="${studyPlatform(study) === 'cm360' ? t('Diagnosticar errores de sincronización CM360 o vincular la hoja de Google Sheets.') : t('Diagnosticar errores del brandlift o vincular la hoja de Google Sheets.')}" data-tooltip-title="${t('Resolver problema')}" data-tooltip-icon="build" onclick="openResolutionModal(${study.id})" style="color: #c2410c; border-color: rgba(234, 88, 12, 0.3); background: rgba(254, 243, 199, 0.6);">
                             <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">build</span>
                         </button>
                         ` : ''}
@@ -554,8 +582,29 @@ async function openDetail(id) {
             ? `https://campaignmanager.google.com/trafficking/#/accounts/${detailAccountId}/campaigns/${s.cm360_campaign_id}/explorer?statuses=0;2`
             : null);
 
-        const hasCm360 = s.cm360_pushed || s.cm360_campaign_id || s.cm360_advertiser_id || s.cm360_profile_id;
-        if (hasCm360) {
+        const hasCm360 = studyPlatform(s) === 'cm360' && (s.cm360_pushed || s.cm360_campaign_id || s.cm360_advertiser_id || s.cm360_profile_id);
+        if (studyPlatform(s) === 'zip') {
+            cm360Html = `
+                <div class="detail-cm360-bar">
+                    <div class="detail-cm360-title">
+                        <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 15px;">folder_zip</span>
+                        <span>${t('Entrega en ZIP')}</span>
+                    </div>
+                    <div class="detail-cm360-items">
+                        <div class="detail-cm360-item">
+                            <span class="cm-lbl">${t('Estado:')}</span>
+                            <span class="cm-val">${s.status === 'ready' ? t('Listo para descargar') : t('Pendiente')}</span>
+                        </div>
+                        <div class="detail-cm360-item">
+                            <a href="${zipDownloadUrl(s)}" style="color:var(--wpp-navy);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+                                <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 15px;">download</span>
+                                ${t('Descargar ZIP')}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else if (hasCm360) {
             const pushedDate = s.cm360_pushed_at ? new Date(s.cm360_pushed_at).toLocaleString(DATE_LOCALE) : (s.cm360_pushed ? t('Sincronizado') : t('Pendiente'));
             cm360Html = `
                 <div class="detail-cm360-bar">
@@ -713,7 +762,18 @@ async function openDetail(id) {
             }));
         }
         const tagsDataStr = escapeHtml(JSON.stringify(parsedTags));
-        const downloadTagsBtnHtml = `
+        const downloadZipBtnHtml = `
+            <a href="${zipDownloadUrl(s)}"
+                class="btn-detail-action"
+                data-tooltip="${t('Descargar los creativos HTML5 de este brandlift en un ZIP.')}"
+                data-tooltip-title="${t('Descargar ZIP')}"
+                data-tooltip-icon="folder_zip"
+                style="width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px 16px; font-size: 13px; font-weight: 700; background: rgba(176, 244, 103, 0.15); color: var(--wpp-navy); border: 1px solid var(--wpp-lime); border-radius: var(--radius-md); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease;">
+                <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px;">folder_zip</span>
+                <span>${t('Descargar ZIP')}</span>
+            </a>
+        `;
+        const downloadTagsBtnHtml = studyPlatform(s) !== 'cm360' ? '' : `
             <button type="button"
                 class="btn-detail-action"
                 onclick="downloadTagsFromDashboard(this)"
@@ -803,6 +863,7 @@ async function openDetail(id) {
                                 <span class="detail-summary-name">${escapeHtml(s.campaign_name)}</span>
                             </div>
                             <div class="detail-summary-badges">
+                                ${platformBadgeHtml(s)}
                                 <span style="font-size:12px;color:var(--text-secondary);font-weight:600;">${escapeHtml(MARKET_NAMES[s.market] || s.market)}</span>
                                 ${vigenciaBadge}
                             </div>
@@ -863,6 +924,7 @@ async function openDetail(id) {
                 <div class="detail-modal-right">
                     ${previewHtml}
                     ${downloadTagsBtnHtml}
+                    ${downloadZipBtnHtml}
                 </div>
             </div>
         `;
@@ -1202,6 +1264,22 @@ async function openResolutionModal(studyId) {
                             ${t('Vincular')}
                         </button>
                     </div>
+                </div>
+            `;
+        } else if (studyPlatform(s) !== 'cm360') {
+            resolutionActionHtml = `
+                <div style="background: var(--bg-card); border: 1px solid var(--border-input); border-radius: var(--radius-md); padding: 18px; margin-top: 14px;">
+                    <h4 style="font-size: 13.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+                        <span translate="no" class="material-symbols-outlined notranslate" style="color: #0369a1; font-size: 18px;">tune</span>
+                        ${t('Completar brandlift (:platform)', { platform: escapeHtml(PLATFORM_LABELS[studyPlatform(s)] || studyPlatform(s)) })}
+                    </h4>
+                    <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin-bottom: 12px;">
+                        ${t('Abre el configurador para revisar los datos y volver a generar los creativos.')}
+                    </p>
+                    <a href="/brandlift?edit_id=${s.liquid_id || s.id}" class="btn-detail-action" style="background: var(--wpp-navy); color: #ffffff; border: none; padding: 9px 18px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 16px;">tune</span>
+                        <span>${t('Abrir configurador completo')}</span>
+                    </a>
                 </div>
             `;
         } else {

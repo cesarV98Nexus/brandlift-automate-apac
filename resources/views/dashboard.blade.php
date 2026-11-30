@@ -81,6 +81,7 @@
                     <option value="">{{ __('Todos los estados') }}</option>
                     <option value="created">{{ __('Creado') }}</option>
                     <option value="cm360_pushed">{{ __('Subido') }}</option>
+                    <option value="ready">{{ __('Listo') }}</option>
                     <option value="error">Error</option>
                 </select>
                 <div class="filter-date-group" style="position: relative; min-width: 160px;">
@@ -111,7 +112,7 @@
                             <th>{{ __('Finaliza') }}</th>
                             <th>{{ __('Estado') }}</th>
                             <th>{{ __('Respuestas') }}</th>
-                            <th>{{ __('Campaña CM360') }}</th>
+                            <th>{{ __('Plataforma') }}</th>
                             <th>{{ __('Acciones') }}</th>
                         </tr>
                     </thead>

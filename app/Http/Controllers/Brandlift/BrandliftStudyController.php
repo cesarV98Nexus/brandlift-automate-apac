@@ -39,6 +39,7 @@ class BrandliftStudyController extends Controller
      *
      * Expects JSON payload with:
      * - market: Market code (PE, MEX, COL, etc.)
+     * - platform: Delivery platform (zip, cm360, dv360); defaults to cm360
      * - campaign_name: Campaign name
      * - question_count: Number of questions (1 or 2)
      * - creative_width: Creative width in px
@@ -59,7 +60,7 @@ class BrandliftStudyController extends Controller
                 // Validar si ya existe un estudio activo o completado
                 $existingActiveStudy = BrandliftStudy::where('campaign_name', $formattedCampaignName)
                     ->where('status', '!=', 'inactive')
-                    ->where('cm360_pushed', true)
+                    ->completed()
                     ->first();
 
                 if ($existingActiveStudy) {
@@ -76,6 +77,7 @@ class BrandliftStudyController extends Controller
 
                 $studyData = [
                     'market' => $market,
+                    'platform' => $request->input('platform'),
                     'campaign_name' => $formattedCampaignName,
                     'campaign_objective' => $request->input('campaign_objective'),
                     'question_count' => $request->input('question_count'),

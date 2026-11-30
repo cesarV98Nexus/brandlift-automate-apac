@@ -40,8 +40,8 @@
                                 </div>
                             </div>
                             <div class="ruixen-step-text">
-                                <span class="ruixen-step-title">{{ __('Información general') }}</span>
-                                <span class="ruixen-step-desc">{{ __('Configuración inicial y campaña') }}</span>
+                                <span class="ruixen-step-title">{{ __('Destino') }}</span>
+                                <span class="ruixen-step-desc">{{ __('Plataforma de entrega') }}</span>
                             </div>
                         </div>
 
@@ -58,6 +58,24 @@
                                 </div>
                             </div>
                             <div class="ruixen-step-text">
+                                <span class="ruixen-step-title">{{ __('Información general') }}</span>
+                                <span class="ruixen-step-desc">{{ __('Configuración inicial y campaña') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="ruixen-step-connector" id="ruixen-connector-2">
+                            <div class="ruixen-connector-line"></div>
+                        </div>
+
+                        <div class="ruixen-step-item pending" data-step="3" id="ruixen-step-3">
+                            <div class="ruixen-step-circle-wrapper">
+                                <div class="ruixen-step-halo"></div>
+                                <div class="ruixen-step-circle" id="ruixen-circle-3">
+                                    <span class="ruixen-step-number">3</span>
+                                    <svg class="ruixen-step-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                </div>
+                            </div>
+                            <div class="ruixen-step-text">
                                 <span class="ruixen-step-title">{{ __('Preguntas') }}</span>
                                 <span class="ruixen-step-desc">{{ __('Configura preguntas y creativos') }}</span>
                             </div>
@@ -68,8 +86,81 @@
                     <div class="wizard-viewport">
                         <div class="wizard-track" id="wizard-track">
 
-                            <!-- ===== STEP 1: Question 1 ===== -->
+                            <!-- ===== STEP 1: Destino (plataforma de entrega) ===== -->
+                            @php
+                                $editPlatform = $editStudy?->platform;
+                                $platformCards = [
+                                    'zip' => [
+                                        'icon' => 'folder_zip',
+                                        'title' => __('ZIPs'),
+                                        'description' => __('Genera los creativos HTML5 y descárgalos en un ZIP listo para subir a cualquier ad server o DSP.'),
+                                        'features' => [__('Sin integraciones externas'), __('Respuestas en Google Sheets')],
+                                    ],
+                                    'cm360' => [
+                                        'icon' => 'campaign',
+                                        'title' => 'Campaign Manager 360',
+                                        'description' => __('Crea la campaña, placements, creativos y anuncios en CM360 y genera los tags de medición.'),
+                                        'features' => [__('Tráfico automático en CM360'), __('Tags en Excel y envío por correo')],
+                                    ],
+                                    'dv360' => [
+                                        'icon' => 'smart_display',
+                                        'title' => 'Display & Video 360',
+                                        'description' => __('Envía los creativos directamente a DV360 para usarlos en tus campañas programáticas.'),
+                                        'features' => [__('Carga automática de creativos en DV360')],
+                                    ],
+                                ];
+                            @endphp
                             <div class="wizard-step active" id="step-1">
+                                <div class="question-block">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label id="platform-cards-label">{{ __('¿Dónde quieres desplegar el brandlift?') }} <span class="required">*</span></label>
+                                        <div class="platform-hint">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; margin-top: 2px; color: var(--accent-lime);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                            <span>{{ $editPlatform ? __('La plataforma no se puede cambiar al editar un brandlift.') : __('Todas las opciones generan la hoja de respuestas y los creativos HTML5; cambia solo el destino final.') }}</span>
+                                        </div>
+                                        <div class="platform-cards" role="radiogroup" aria-labelledby="platform-cards-label">
+                                            @foreach(\App\Enums\BrandliftPlatform::cases() as $platform)
+                                                @php
+                                                    $card = $platformCards[$platform->value];
+                                                    $isAvailable = $platform->isEnabled() && (! $editPlatform || $editPlatform === $platform);
+                                                @endphp
+                                                <label class="platform-card {{ $isAvailable ? '' : 'is-disabled' }}" for="platform-{{ $platform->value }}">
+                                                    <input type="radio" name="bl-platform" id="platform-{{ $platform->value }}" value="{{ $platform->value }}" class="platform-radio" @checked($editPlatform === $platform) @disabled(! $isAvailable)>
+                                                    <span class="platform-card-icon"><span translate="no" class="material-symbols-outlined notranslate">{{ $card['icon'] }}</span></span>
+                                                    <span class="platform-card-body">
+                                                        <span class="platform-card-title">
+                                                            {{ $card['title'] }}
+                                                            @unless($platform->isEnabled())
+                                                                <span class="platform-card-soon">{{ __('Próximamente') }}</span>
+                                                            @endunless
+                                                        </span>
+                                                        <span class="platform-card-desc">{{ $card['description'] }}</span>
+                                                        <span class="platform-card-features">
+                                                            @foreach($card['features'] as $feature)
+                                                                <span><span translate="no" class="material-symbols-outlined notranslate">check</span>{{ $feature }}</span>
+                                                            @endforeach
+                                                        </span>
+                                                    </span>
+                                                    <span class="platform-card-check" aria-hidden="true">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                    </span>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="step-nav">
+                                    <button type="button" class="btn-next" id="btn-next-platform" {{ $editPlatform ? '' : 'disabled' }}>
+                                        <span class="ripple"></span>
+                                        <span>{{ __('Siguiente') }}</span>
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- ===== STEP 2: Información general ===== -->
+                            <div class="wizard-step" id="step-2">
                                 <div class="question-block">
                                     @php
                                         $user = auth()->user();
@@ -104,14 +195,14 @@
                                     @endif
 
                                     <!-- CM360 Integration Fields -->
-                                    <div class="form-group" style="display:none;">
+                                    <div class="form-group" style="display:none;" data-platform-only="cm360" @if(! in_array($editPlatform?->value, ['cm360'], true)) hidden @endif>
                                         <label for="cm360-profile-id">{{ __('Profile (Agencia/Red)') }} <span id="profile-loader" style="font-size:11px; margin-left:8px; color:var(--accent-blue-light)">{{ __('Cargando...') }}</span></label>
                                         <select id="cm360-profile-id" class="form-select">
                                             <option value="">{{ __('Cargando perfiles...') }}</option>
                                         </select>
                                     </div>
 
-                                    <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2); position: relative;">
+                                    <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2); position: relative;" data-platform-only="cm360" @if(! in_array($editPlatform?->value, ['cm360'], true)) hidden @endif>
                                         <label for="cm360-advertiser-search">{{ __('Anunciante (Advertiser CM360)') }} <span class="required">*</span> <span id="advertiser-loader" style="display:none; font-size:11px; margin-left:8px; color:var(--accent-blue-light)">{{ __('Cargando...') }}</span></label>
                                         <select id="cm360-advertiser-id" class="form-select" style="display: none;" {{ !empty($editStudy) ? '' : 'disabled' }}>
                                             @if(!empty($editStudy?->client_name) || !empty($editStudy?->cm360_advertiser_id))
@@ -135,7 +226,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-group" style="display: none; padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
+                                    <div class="form-group" style="display: none; padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);" data-platform-only="cm360" @if(! in_array($editPlatform?->value, ['cm360'], true)) hidden @endif>
                                         <label for="cm360-site-id">{{ __('Medio (Site CM360)') }} <span class="required">*</span> <span id="site-loader" style="display:none; font-size:11px; margin-left:8px; color:var(--accent-blue-light)">{{ __('Cargando...') }}</span></label>
                                         <select id="cm360-site-id" class="form-select" {{ !empty($editStudy) ? '' : 'disabled' }}>
                                             @if(!empty($editStudy?->cm360_site_id))
@@ -146,9 +237,9 @@
                                         </select>
                                     </div>
 
-                                    <div class="form-group" style="display: none; padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
-                                        <label for="bl-client-step1">{{ __('Cliente') }} <span class="required">*</span></label>
-                                        <input type="text" id="bl-client-step1" class="form-control" value="{{ $editStudy->client_name ?? '' }}" placeholder="{{ __('Se autocompleta con el anunciante') }}">
+                                    <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);" data-platform-only="zip" @if(! in_array($editPlatform?->value, ['zip'], true)) hidden @endif>
+                                        <label for="bl-client-step1">{{ __('Cliente / Anunciante') }} <span class="required">*</span></label>
+                                        <input type="text" id="bl-client-step1" class="form-input" value="{{ $editStudy->client_name ?? '' }}" maxlength="255" placeholder="{{ __('Ej.: Coca-Cola') }}">
                                     </div>
 
                                     <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
@@ -198,7 +289,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);">
+                                    <div class="form-group" style="padding-bottom: 20px; border-bottom: 1px dashed rgba(176, 244, 103, 0.2);" data-platform-only="zip cm360" @if(! in_array($editPlatform?->value, ['zip', 'cm360'], true)) hidden @endif>
                                         <label>{{ __('¿Para qué DSP requieres tags?') }}<span class="required">*</span></label>
                                         <div style="font-size: 12px; color: var(--text-muted); margin-top: -4px; margin-bottom: 12px; line-height: 1.45; display: flex; align-items: flex-start; gap: 6px;">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink: 0; margin-top: 2px; color: var(--accent-lime);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -269,16 +360,20 @@
                                 </div>
 
                                 <div class="step-nav">
-                                    <button type="button" class="btn-next" id="btn-next-1" disabled>
+                                    <button type="button" class="btn-back" id="btn-back-info">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                                        {{ __('Atrás') }}
+                                    </button>
+                                    <button type="button" class="btn-next" id="btn-next-info" disabled>
                                         <span class="ripple"></span>
-                                        <span id="btn-next-1-text">{{ __('Siguiente') }}</span>
+                                        <span>{{ __('Siguiente') }}</span>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                                     </button>
                                 </div>
                             </div>
 
-                            <!-- ===== STEP 2: Preguntas ===== -->
-                            <div class="wizard-step" id="step-2">
+                            <!-- ===== STEP 3: Preguntas ===== -->
+                            <div class="wizard-step" id="step-3">
                                 <div class="question-block">
                                     <!-- Aviso Ortografía (Gris Neón) -->
                                     <div class="spelling-notice">
@@ -333,7 +428,7 @@
                                 </div>
 
                                 <div class="step-nav">
-                                    <button type="button" class="btn-back" id="btn-back-2">
+                                    <button type="button" class="btn-back" id="btn-back-questions">
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                                         {{ __('Atrás') }}
                                     </button>
@@ -344,7 +439,7 @@
                                     </button>
                                 </div>
 
-                                <!-- ===== CM360 RESULTS ===== -->
+                                <!-- ===== DELIVERY RESULTS ===== -->
                                 <div id="cm360-status" class="status-bar" style="margin-top: 18px;"></div>
                             </div>
 
@@ -362,7 +457,7 @@
                             <h2 style="font-size: 15px; font-weight: 700; color: var(--wpp-navy); margin: 0; line-height: 1.2;">{{ __('Resumen') }}</h2>
                         </div>
                         <span id="summary-stepper-badge" style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; background: rgba(0,0,80,0.05); color: var(--wpp-navy); letter-spacing: 0.3px;">
-                            {{ __('Paso :current de :total', ['current' => 1, 'total' => 2]) }}
+                            {{ __('Paso :current de :total', ['current' => 1, 'total' => 3]) }}
                         </span>
                     </div>
                     <div id="summary-widget-content">
@@ -449,7 +544,7 @@
                 <div class="ai-step-row pending" id="ai-step-{{ $n }}">
                     <div class="ai-step-icon"><span>{{ $n }}</span></div>
                     <div class="ai-step-info">
-                        <div class="ai-step-title">{{ $n }}. {{ $stepTitle }}</div>
+                        <div class="ai-step-title">{{ $n }}. <span class="ai-step-title-text">{{ $stepTitle }}</span></div>
                         <div class="ai-step-desc">{{ $stepDescription }}</div>
                     </div>
                     <span class="ai-step-status-badge pending">{{ __('Pendiente') }}</span>
@@ -459,6 +554,11 @@
 
             <!-- Action Button on Finish (hidden while running) -->
             <div id="ai-modal-footer-actions" style="display: none; margin-top: 18px; gap: 10px; flex-direction: column; align-items: stretch; flex-wrap: wrap;">
+                <!-- Download ZIP button (ZIP platform) -->
+                <a id="ai-modal-download-zip-btn" href="#" style="display: none; background: var(--wpp-navy); color: var(--wpp-lime); border: none; padding: 11px 20px; border-radius: 12px; font-family: 'WPP', sans-serif !important; font-size: 13.5px; font-weight: 700; cursor: pointer; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; width: 100%; text-decoration: none; box-sizing: border-box;">
+                    <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px; font-style: normal;">folder_zip</span>
+                    {{ __('Descargar ZIP') }}
+                </a>
                 <!-- Download tags button -->
                 <button type="button" id="ai-modal-download-tags-btn" onclick="downloadExcelTags(window.cm360TagsData, $('#bl-market-step1').value, $('#bl-client-step1').value, $('#bl-campaign-name-step1').value); showToast(@js(__('Descargando Excel de tags...')));" style="background: var(--wpp-navy); color: var(--wpp-lime); border: none; padding: 11px 20px; border-radius: 12px; font-family: 'WPP', sans-serif !important; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; width: 100%;">
                     <span translate="no" class="material-symbols-outlined notranslate" style="font-size: 18px; font-style: normal;">download</span>
