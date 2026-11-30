@@ -45,6 +45,21 @@ return [
     | Required scope: https://www.googleapis.com/auth/dfatrafficking
     |
     */
+    /*
+    |--------------------------------------------------------------------------
+    | Google Workspace (Drive & Sheets)
+    |--------------------------------------------------------------------------
+    |
+    | Root Drive folder where a subfolder per market is created and the Sheet
+    | duplicated for every study's responses (must have a "Respuestas" tab).
+    | Override them in local environments to work against a test Drive.
+    |
+    */
+    'google_workspace' => [
+        'root_folder_id' => env('GOOGLE_DRIVE_ROOT_FOLDER_ID', '1OIeg01OAC5SsBW4i5XQqtGUCrs6eAj_p'),
+        'template_sheet_id' => env('GOOGLE_TEMPLATE_SHEET_ID', '1RySKN476EmsnP--y9i8IP_PmkcoYHShDMNvackUh_Pc'),
+    ],
+
     'cm360' => [
         'access_token' => env('CM360_ACCESS_TOKEN'),
         'client_id' => env('CM360_CLIENT_ID'),

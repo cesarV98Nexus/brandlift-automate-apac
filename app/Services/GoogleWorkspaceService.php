@@ -16,11 +16,6 @@ class GoogleWorkspaceService
 
     protected $driveService;
 
-    // Constants from Implementation Plan
-    const FOLDER_2026_ID = '1OIeg01OAC5SsBW4i5XQqtGUCrs6eAj_p';
-
-    const TEMPLATE_SHEET_ID = '1RySKN476EmsnP--y9i8IP_PmkcoYHShDMNvackUh_Pc';
-
     public function __construct()
     {
         $this->client = new Client;
@@ -77,7 +72,7 @@ class GoogleWorkspaceService
         $query = sprintf(
             "mimeType='application/vnd.google-apps.folder' and name='%s' and '%s' in parents and trashed=false",
             $marketName,
-            self::FOLDER_2026_ID
+            config('services.google_workspace.root_folder_id')
         );
 
         $results = $this->driveService->files->listFiles([
@@ -98,7 +93,7 @@ class GoogleWorkspaceService
         // 2. Si no existe, crearla
         $folderMetadata = new DriveFile([
             'name' => $marketName,
-            'parents' => [self::FOLDER_2026_ID],
+            'parents' => [config('services.google_workspace.root_folder_id')],
             'mimeType' => 'application/vnd.google-apps.folder',
         ]);
 
@@ -130,7 +125,7 @@ class GoogleWorkspaceService
         ]);
 
         try {
-            $copiedFile = $this->driveService->files->copy(self::TEMPLATE_SHEET_ID, $copyMetadata, [
+            $copiedFile = $this->driveService->files->copy(config('services.google_workspace.template_sheet_id'), $copyMetadata, [
                 'fields' => 'id',
                 'supportsAllDrives' => true,
             ]);
@@ -159,6 +154,7 @@ class GoogleWorkspaceService
             ];
 
             $sheetsService->spreadsheets_values->append($sheetId, 'Respuestas!A:A', $body, $params);
+
             return true;
         } catch (Exception $e) {
             Log::error('Failed to append row to Google Sheet', [

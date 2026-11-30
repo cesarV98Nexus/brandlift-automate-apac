@@ -20,7 +20,7 @@
 
     <div class="sidebar-section" style="margin-top: 20px;">
         <span class="sidebar-section-title">{{ __('Recursos') }}</span>
-        <a href="https://drive.google.com/drive/folders/1OIeg01OAC5SsBW4i5XQqtGUCrs6eAj_p" target="_blank" class="sidebar-link">
+        <a href="https://drive.google.com/drive/folders/{{ config('services.google_workspace.root_folder_id') }}" target="_blank" class="sidebar-link">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
             {{ __('Ver data en Google Sheets') }}
         </a>
