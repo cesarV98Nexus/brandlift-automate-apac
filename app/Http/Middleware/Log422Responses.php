@@ -18,7 +18,7 @@ class Log422Responses
     {
         $response = $next($request);
 
-        if ($response->status() === 422) {
+        if ($response->getStatusCode() === 422) {
             Log::warning('422 Response Logged', [
                 'url' => $request->url(),
                 'response' => $response->getContent(),
