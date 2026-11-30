@@ -1,0 +1,64 @@
+name: Deployment BrandLift
+on:
+    push:
+        branches:
+            - main
+            - dev
+    workflow_dispatch:
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        env:
+            HOST_USER: ${{ github.ref == 'refs/heads/main' && secrets.SSH_USER_PROD || secrets.SSH_USER_DEV }}
+            FOLDER_PATH: ${{ github.ref == 'refs/heads/main' && vars.FOLDER_PATH_PROD || vars.FOLDER_PATH_DEV }}
+            ENV_FILE: ${{ github.ref == 'refs/heads/main' && secrets.ENVFILE_PROD || secrets.ENVFILE_DEV }}
+            REMOTE_USER: ${{ github.ref == 'refs/heads/main' && secrets.SSH_USER_PROD || secrets.SSH_USER_DEV }}
+            SERVER_IP_HOST: ${{ secrets.SERVER_IP }}
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Create env file
+              uses: alekangelov/secret-envfile@v1
+              with:
+                content: ${{ env.ENV_FILE }}
+                filename: .env
+
+            - name: Create htaccess
+              uses: alekangelov/secret-envfile@v1
+              with:
+                content: ${{ secrets.HTACCESS }}
+                filename: .htaccess
+
+            - name: Create CM360 credentials
+              uses: alekangelov/secret-envfile@v1
+              with:
+                content: ${{ secrets.CM360_CREDENTIALS }}
+                filename: storage/app/cm360-credentials.json
+
+            - name: Laravel Rsync Deployment
+              uses: SHSharkar/Laravel-Rsync-Deploy@master
+              env:
+                SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_KEY }}
+                ARGS: "--ignore-times --compress --verbose --exclude=.git --exclude=.github --exclude=node_modules --no-perms --no-owner --no-group --recursive"
+                REMOTE_HOST: ${{ env.SERVER_IP_HOST }}
+                REMOTE_HOST_PORT: 22
+                REMOTE_USER: ${{ env.REMOTE_USER }}
+                TARGET_DIRECTORY: ${{ env.FOLDER_PATH }}
+
+            - name: SSH Commands Artisan
+              uses: JimCronqvist/action-ssh@master
+              with:
+                hosts: ${{ env.HOST_USER }}@${{ env.SERVER_IP_HOST }}
+                privateKey: ${{ secrets.DEPLOY_KEY }}
+                command: |
+                    cd ${{ env.FOLDER_PATH }} &&
+                    rm -f public/migrate.php &&
+                    composer install &&
+                    php artisan migrate --force &&
+                    php artisan cache:clear &&
+                    php artisan route:clear &&
+                    php artisan config:clear &&
+                    php artisan route:cache &&
+                    php artisan config:cache &&
+                    php artisan db:seed --force
