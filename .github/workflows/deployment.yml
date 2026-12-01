@@ -52,6 +52,8 @@ jobs:
                 hosts: ${{ env.HOST_USER }}@${{ env.SERVER_IP_HOST }}
                 privateKey: ${{ secrets.DEPLOY_KEY }}
                 command: |
+                    export PATH="$HOME/.cw/bin:$PATH" &&
+                    php -v &&
                     cd ${{ env.FOLDER_PATH }} &&
                     rm -f public/migrate.php &&
                     composer install &&
