@@ -30,6 +30,12 @@ jobs:
                 content: ${{ secrets.HTACCESS }}
                 filename: .htaccess
 
+            - name: Create oAuth credentials
+              uses: alekangelov/secret-envfile@v1
+              with:
+                content: ${{ secrets.OAUTH_CLIENT_CREDENTIALS }}
+                filename: storage/app/oauth_client_credentials.json
+
             - name: Create CM360 credentials
               uses: alekangelov/secret-envfile@v1
               with:
